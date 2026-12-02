@@ -188,6 +188,45 @@ h1.big{font-size:28px;line-height:1.12;margin:0 0 8px;text-wrap:balance}
 .fallback button{border:0;background:transparent;color:var(--petrol);text-decoration:underline;font-size:12.5px;padding:6px 2px;min-height:32px}
 .loading{padding:40px 20px;text-align:center;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.filters{display:flex;gap:8px;margin:4px 0 14px;flex-wrap:wrap}
+.filters button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;color:var(--petrol);min-height:38px}
+.filters button[aria-pressed="true"]{background:var(--magenta);border-color:var(--magenta);color:#fff}
+.mycard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.mycard + .mycard{margin-top:10px}
+.mycard .top{display:flex;gap:12px;align-items:flex-start}
+.mycard .thumb{width:54px;height:54px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none;border:0}
+.mycard .tx{flex:1;min-width:0;border:0;background:transparent;text-align:left;padding:0}
+.mycard .tx b{display:block;font-size:14.5px;line-height:1.3;color:var(--ink)}
+.mycard .tx small{display:block;font-size:12px;color:var(--muted);margin-top:6px}
+.st{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:3px 8px;margin-top:5px}
+.st.saved{background:var(--petrol-soft);color:var(--petrol)}
+.st.active{background:#DDF3E7;color:var(--ok)}
+.st.done{background:#E9ECF0;color:var(--muted)}
+.rate{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:12px;color:var(--muted)}
+.rate .stars{color:var(--magenta);display:flex;gap:1px;align-items:center}
+.rate .stars.off{color:#9AA7B3}
+.rate b{color:var(--ink);font-size:12px;margin-left:6px}
+.myact{display:flex;gap:8px;margin-top:10px}
+.myact .linkbtn{flex:1;justify-content:center}
+.starpick{display:flex;justify-content:center;gap:12px;margin:6px 0 2px}
+.starpick button{border:0;background:transparent;color:var(--petrol);padding:4px;min-width:44px;min-height:44px;display:grid;place-items:center}
+.starpick button[aria-pressed="true"]{color:var(--magenta)}
+.fbhead{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:12px}
+.fbhead .thumb{width:42px;height:42px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none}
+.fbhead b{display:block;font-size:13.5px}.fbhead small{display:block;font-size:11.5px;color:var(--muted)}
+.fbbox h4{display:flex;justify-content:space-between;align-items:baseline}
+.fbbox h4 span{font-size:11px;font-weight:400;color:var(--muted)}
+.fbbox .sub{font-size:12px;color:var(--muted);margin:0 0 8px;line-height:1.4}
+textarea.ta{width:100%;min-height:84px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14px;resize:vertical;background:#F7F9FB;color:var(--ink)}
+.modal{position:absolute;inset:0;background:rgba(14,22,32,.5);display:flex;align-items:center;justify-content:center;padding:18px;z-index:6}
+.modal .panel{background:var(--surface);border-radius:20px;padding:20px 18px 14px;width:100%;max-width:360px;text-align:center}
+.modal .panel h3{margin:4px 0 6px;font-size:22px;color:var(--petrol);line-height:1.2}
+.modal .panel p{margin:0;font-size:13px;color:var(--muted);line-height:1.45}
+.modal .scale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);padding:0 6px}
+.modal .lbl{display:flex;justify-content:space-between;align-items:baseline;text-align:left;font-weight:700;font-size:13.5px;margin:14px 0 6px;color:var(--petrol)}
+.modal .lbl span{font-weight:400;font-size:11px;color:var(--muted)}
+.modal .small{font-size:11.5px;text-align:left;margin:8px 0 12px}
+.reviews .one{border-top:1px solid var(--line);padding-top:8px;margin-top:8px;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -739,7 +778,23 @@ var T = {
     taskH:"Das ist Deine Aufgabe", goodH:"Gut zu wissen", contactH:"So kannst Du starten",
     rhythm:"Rhythmus", times:"Zeiten", effort:"Zeitaufwand", req:"Voraussetzungen", place:"Einsatzort", note:"Hinweis", org:"Organisation",
     contactBtn:"Kontakt aufnehmen", save:"Merken", saved:"Gemerkt", contactNote:"Öffnet die Seite des Angebots auf engagiert-in-ulm.de mit dem Kontaktformular.",
-    myE:"Meine Engagements", myH:"Dein Einsatz zählt.", emptySaved:"Du hast noch nichts gemerkt. Starte ULMatch und tippe auf das Herz bei Angeboten, die Dich interessieren.",
+    myE:"Dein Überblick", myT:"Meine Engagements", myH:"Dein Einsatz zählt.", emptySaved:"Du hast noch nichts gemerkt. Starte ULMatch und tippe auf das Herz bei Angeboten, die Dich interessieren.",
+    fAll:"Alle", fActive:"Aktiv", fDone:"Abgeschlossen", emptyFilter:"Hier ist noch nichts.",
+    st:{saved:"Gemerkt",active:"Angenommen",done:"Abgeschlossen"},
+    notRated:"Noch nicht bewertet", yourRating:"Deine Bewertung",
+    toActive:"Ich bin dabei", toDone:"Abschließen und bewerten", rateNow:"Jetzt bewerten", editRating:"Bewertung ändern",
+    fbT:"Feedback geben", fbH:"Deine Erfahrung zählt.", fbS:"Hilf anderen und der Organisation weiter.", fbChip:"Dein abgeschlossenes Engagement",
+    fbQ:"Wie war Dein Engagement?", opt:"Optional",
+    pubH:"Öffentliches Feedback", pubS:"Wird mit Deinen Sternen beim Engagement veröffentlicht und ist für alle sichtbar.", pubPh:"Was möchtest Du anderen mitgeben?",
+    privH:"Privat an die Organisation", privS:"Nur für die Organisation sichtbar. Diese Nachricht wird nicht veröffentlicht.", privPh:"Was lief gut? Was könnte besser sein?",
+    fbSend:"Feedback absenden", fbNeed:"Bitte vergib zuerst Sterne.", fbThanks:"Danke für Dein Feedback!",
+    protoNote:"Prototyp: Bewertungen bleiben auf diesem Gerät und werden nicht verschickt.",
+    starL:"{n} von 5 Sternen",
+    appE:"Deine Meinung zur App", appH:"Wie gefällt Dir die App?", appS:"Bewerte die App und hilf uns, sie für Dich zu verbessern.",
+    appLo:"Gar nicht", appHi:"Sehr gut", appImp:"Was können wir verbessern?", appPh:"Dein Feedback zur App …",
+    appNote:"Nur für engagiert in ulm als App-Betreiber. Nicht öffentlich und keine Bewertung eines Engagements.",
+    appSend:"Bewertung senden", appLater:"Vielleicht später", appThanks:"Danke! Deine Bewertung hilft uns weiter.",
+    revH:"So bewerten andere", revNone:"Noch keine Bewertungen. Bewerten können alle, die das Engagement abgeschlossen haben.", revYou:"Deine Bewertung",
     discover:"Weitere Engagements entdecken", remove:"Entfernen", savedToast:"Zur Merkliste hinzugefügt", removedToast:"Von der Merkliste entfernt",
     m:{city:"In {c}",german:"Auch mit wenig Deutsch möglich",fmt:"Passt zu: {f}",eiu:"Vermittelt von engagiert in ulm"},
     loading:"Angebote werden geladen …",
@@ -789,7 +844,23 @@ var T = {
     taskH:"Your task", goodH:"Good to know", contactH:"How to get started",
     rhythm:"Rhythm", times:"Times", effort:"Time needed", req:"Requirements", place:"Location", note:"Note", org:"Organisation",
     contactBtn:"Get in touch", save:"Save", saved:"Saved", contactNote:"Opens the opportunity on engagiert-in-ulm.de with the contact form (in German).",
-    myE:"My opportunities", myH:"Your effort counts.", emptySaved:"You haven't saved anything yet. Start ULMatch and tap the heart on opportunities you like.",
+    myE:"Your overview", myT:"My opportunities", myH:"Your effort counts.", emptySaved:"You haven't saved anything yet. Start ULMatch and tap the heart on opportunities you like.",
+    fAll:"All", fActive:"Active", fDone:"Completed", emptyFilter:"Nothing here yet.",
+    st:{saved:"Saved",active:"Accepted",done:"Completed"},
+    notRated:"Not rated yet", yourRating:"Your rating",
+    toActive:"I'm in", toDone:"Complete and rate", rateNow:"Rate now", editRating:"Change rating",
+    fbT:"Give feedback", fbH:"Your experience counts.", fbS:"Help others and the organisation.", fbChip:"Your completed opportunity",
+    fbQ:"How was your volunteering?", opt:"Optional",
+    pubH:"Public feedback", pubS:"Published with your stars on the opportunity and visible to everyone.", pubPh:"What would you like to tell others?",
+    privH:"Private to the organisation", privS:"Only the organisation can see this. It will not be published.", privPh:"What went well? What could be better?",
+    fbSend:"Send feedback", fbNeed:"Please choose a star rating first.", fbThanks:"Thanks for your feedback!",
+    protoNote:"Prototype: ratings stay on this device and are not sent anywhere.",
+    starL:"{n} of 5 stars",
+    appE:"Your opinion on the app", appH:"How do you like the app?", appS:"Rate the app and help us improve it for you.",
+    appLo:"Not at all", appHi:"Very much", appImp:"What can we improve?", appPh:"Your feedback on the app …",
+    appNote:"Only for engagiert in ulm as the app operator. Not public and not a rating of an opportunity.",
+    appSend:"Send rating", appLater:"Maybe later", appThanks:"Thanks! Your rating helps us.",
+    revH:"What others say", revNone:"No ratings yet. Anyone who has completed this opportunity can rate it.", revYou:"Your rating",
     discover:"Discover more opportunities", remove:"Remove", savedToast:"Added to your saved list", removedToast:"Removed from your saved list",
     m:{city:"In {c}",german:"Possible with little German",fmt:"Fits: {f}",eiu:"Arranged by engagiert in ulm"},
     loading:"Loading opportunities …",
@@ -855,6 +926,7 @@ var state = {
   prev: "home",
   mode: "list", shown: 15, deck: 0,
   likes: store.get("ulmatch_likes", []),
+  my: store.get("ulmatch_my", {}), filter: "all", fb: null, fbd: null, appPop: false, appd: {r:0, txt:""},
   detail: null, from: "results", sheet: false
 };
 var DATA = null, BYID = {}, RESULT = null;
@@ -949,6 +1021,18 @@ function toggleLike(id, force){
   store.set("ulmatch_likes", state.likes);
 }
 
+function saveMy(){ store.set("ulmatch_my", state.my); }
+function statusOf(id){ return (state.my[id]&&state.my[id].st) || (isLiked(id)?"saved":null); }
+function myIds(){ var ids=state.likes.slice(); Object.keys(state.my).forEach(function(id){ if(ids.indexOf(id)<0) ids.push(id); }); return ids; }
+function setStatus(id, st){ var m=state.my[id]||{}; m.st=st; state.my[id]=m; if(!isLiked(id)){ state.likes.push(id); store.set("ulmatch_likes", state.likes); } saveMy(); }
+function forget(id){ var i=state.likes.indexOf(id); if(i>=0){ state.likes.splice(i,1); store.set("ulmatch_likes", state.likes); } delete state.my[id]; saveMy(); toast(t().removedToast); }
+function starsHTML(n, size){ var h=""; for(var i=1;i<=5;i++) h+=icon("star", size||13, i<=n); return h; }
+function starPick(target, val){
+  var h='<div class="starpick" role="radiogroup">';
+  for(var i=1;i<=5;i++) h+='<button type="button" data-star="'+i+'" data-for="'+target+'" aria-pressed="'+(i<=val)+'" aria-label="'+fmt(t().starL,{n:i})+'">'+icon("star",30,i<=val)+'</button>';
+  return h+'</div>';
+}
+
 /* ---------- Bausteine ---------- */
 function langToggle(){
   return '<div class="lang" role="group" aria-label="Sprache / Language"><button data-lang="de" aria-pressed="'+(state.lang==="de")+'">DE</button><button data-lang="en" aria-pressed="'+(state.lang==="en")+'">EN</button></div>';
@@ -960,7 +1044,7 @@ function topbar(title, backTo, right){
 function tabbar(active){
   var tb=t().tabs, items=[["home","home"],["news","news"],["saved","heart"],["profile","user"],["settings","gear"]];
   return '<nav class="tabbar">'+items.map(function(it,i){
-    var b = it[0]==="saved" && state.likes.length ? '<span class="badge">'+state.likes.length+'</span>' : '';
+    var nmy = myIds().length, b = it[0]==="saved" && nmy ? '<span class="badge">'+nmy+'</span>' : '';
     return '<button data-tab="'+it[0]+'" '+(active===it[0]?'aria-current="page"':'')+'><span class="dot">'+icon(it[1],22)+b+'</span>'+tb[i]+'</button>';
   }).join("")+'</nav>';
 }
@@ -1113,6 +1197,9 @@ function vDetail(){
   (o.f.length?'<div class="pills" style="margin-top:10px">'+o.f.map(function(f){return '<span class="pill">'+esc(L(FLAGS[f]))+'</span>';}).join("")+'</div>':'')+
   (why.length?'<section class="block"><h4>'+tt.why+'</h4><ul class="why">'+why.map(function(w){return '<li>'+esc(w)+'</li>';}).join("")+'</ul></section>':'')+
   '<section class="block"><h4>'+tt.taskH+'</h4><p>'+esc(o.d||o.k)+'</p></section>'+
+  (function(){ var m=state.my[o.id];
+    if(m && m.r) return '<section class="block reviews"><h4>'+tt.revH+'</h4><div class="rate" style="border:0;margin:0;padding:0"><span>'+tt.revYou+'</span><span class="stars">'+starsHTML(m.r,15)+'<b>'+m.r+'/5</b></span></div>'+(m.pub?'<div class="one">„'+esc(m.pub)+'“</div>':'')+'</section>';
+    return '<section class="block reviews"><h4>'+tt.revH+'</h4><p class="note">'+tt.revNone+'</p></section>'; })()+
   '<section class="block"><h4>'+tt.goodH+'</h4><dl class="facts">'+facts.map(function(f){return '<div><dt>'+esc(f[0])+'</dt><dd>'+esc(f[1])+'</dd></div>';}).join("")+'</dl></section>'+
   '<section class="block"><h4>'+tt.contactH+'</h4><p class="contact"><b>'+esc(o.o||"")+'</b><br>'+esc(o.ct||"")+'</p><p class="note" style="margin-top:8px">'+(o.m?tt.mailNote:tt.noMail)+'</p>'+
   (o.m?'<div class="fallback" style="margin-top:6px"><span>'+tt.fallback+'</span><button data-copymail="'+esc(o.id)+'">'+tt.copyMail+'</button><button data-copytext="'+esc(o.id)+'">'+tt.copyText+'</button></div>':'')+
@@ -1121,14 +1208,52 @@ function vDetail(){
   '<div class="footerbar" style="grid-template-columns:1fr auto;display:grid;align-items:center">'+contactButtons(o,true)+
   '<button class="heart" style="width:50px;height:50px" data-like="'+esc(o.id)+'" aria-pressed="'+liked+'" aria-label="'+(liked?tt.saved:tt.save)+'">'+icon("heart",22,liked)+'</button></div>';
 }
+function myCard(o){
+  var tt=t(), st=statusOf(o.id)||"saved", m=state.my[o.id]||{}, g=GROUPS[mainGroup(o,hitFor(o))];
+  var rate = st==="saved" ? '' :
+    '<div class="rate">'+(m.r ? '<span>'+tt.yourRating+'</span><span class="stars">'+starsHTML(m.r)+'<b>'+m.r+'/5</b></span>'
+                              : '<span>'+tt.notRated+'</span><span class="stars off">'+starsHTML(0)+'</span>')+'</div>';
+  var act = st==="saved" ? '<button class="linkbtn" data-setst="'+esc(o.id)+'" data-st="active">'+tt.toActive+'</button>'
+          : st==="active" ? '<button class="linkbtn" data-feedback="'+esc(o.id)+'">'+tt.toDone+'</button>'
+          : '<button class="linkbtn" data-feedback="'+esc(o.id)+'">'+(m.r?tt.editRating:tt.rateNow)+'</button>';
+  return '<article class="mycard"><div class="top"><button class="thumb" style="background:'+g.c+'" data-detail="'+esc(o.id)+'" aria-label="'+esc(o.t)+'">'+icon(g.ic,26)+'</button>'+
+    '<button class="tx" data-detail="'+esc(o.id)+'"><b>'+esc(o.t)+'</b><span class="st '+st+'">'+tt.st[st]+'</span><small>'+esc(o.c)+(o.o?' · '+esc(o.o):'')+'</small></button>'+
+    '<button class="iconbtn" data-unlike="'+esc(o.id)+'" aria-label="'+tt.remove+'">'+icon("x",20)+'</button></div>'+
+    rate+'<div class="myact">'+act+'</div></article>';
+}
 function vSaved(){
-  var tt=t(), list=state.likes.map(function(id){return BYID[id];}).filter(Boolean), body;
+  var tt=t(), all=myIds().map(function(id){return BYID[id];}).filter(Boolean), body;
+  var cnt={all:all.length, active:0, done:0};
+  all.forEach(function(o){ var s2=statusOf(o.id); if(s2==="active") cnt.active++; if(s2==="done") cnt.done++; });
+  var f=state.filter, list=f==="all"?all:all.filter(function(o){return statusOf(o.id)===f;});
+  var filters='<div class="filters" role="group">'+[["all",tt.fAll],["active",tt.fActive],["done",tt.fDone]].map(function(x){
+    return '<button data-filter="'+x[0]+'" aria-pressed="'+(f===x[0])+'">'+x[1]+' · '+cnt[x[0]]+'</button>'; }).join("")+'</div>';
   if(!DATA) body='<p class="loading">'+tt.loading+'</p>';
-  else if(!list.length) body='<div class="empty">'+icon("heart",56)+'<p>'+tt.emptySaved+'</p><button class="btn primary" data-go="intro">'+tt.teaserB+'</button></div>';
-  else body=list.map(function(o){
-    return rowHTML(o,'<button class="iconbtn" data-unlike="'+esc(o.id)+'" aria-label="'+tt.remove+'">'+icon("x",20)+'</button>');
-  }).join("")+'<div style="margin-top:16px;display:grid;gap:8px"><button class="btn primary" data-go="'+(RESULT?"results":"intro")+'">'+tt.discover+'</button></div>';
-  return topbar(tt.tabs[2], null)+'<div class="view"><div class="pad"><span class="eyebrow">'+tt.myE+'</span><h1 class="qtitle">'+tt.myH+'</h1>'+body+'</div></div>'+tabbar("saved");
+  else if(!all.length) body='<div class="empty">'+icon("heart",56)+'<p>'+tt.emptySaved+'</p><button class="btn primary" data-go="intro">'+tt.teaserB+'</button></div>';
+  else body=filters+(list.length?list.map(myCard).join(""):'<p class="note" style="text-align:center;margin:24px 0">'+tt.emptyFilter+'</p>')+
+    '<div style="margin-top:16px;display:grid;gap:8px"><button class="btn primary" data-go="'+(RESULT?"results":"intro")+'">'+tt.discover+'</button></div>'+
+    '<p class="note" style="margin-top:12px;text-align:center">'+tt.protoNote+'</p>';
+  return topbar(tt.myT, null)+'<div class="view"><div class="pad"><span class="eyebrow">'+tt.myE+'</span><h1 class="qtitle">'+tt.myH+'</h1>'+body+'</div></div>'+tabbar("saved");
+}
+function vFeedback(){
+  var tt=t(), o=BYID[state.fb]; if(!o) return vSaved();
+  var d=state.fbd, g=GROUPS[mainGroup(o,hitFor(o))];
+  return topbar(tt.fbT,"saved")+
+  '<div class="view"><div class="pad"><h1 class="qtitle" style="margin-bottom:2px">'+tt.fbH+'</h1><p class="qhint">'+tt.fbS+'</p>'+
+  '<div class="fbhead"><span class="thumb" style="background:'+g.c+'">'+icon(g.ic,22)+'</span><span><b>'+esc(o.t)+'</b><small>'+tt.fbChip+'</small></span></div>'+
+  '<section class="block" style="text-align:center"><h4>'+tt.fbQ+'</h4>'+starPick("fb", d.r)+'</section>'+
+  '<section class="block fbbox"><h4>'+tt.pubH+'<span>'+tt.opt+'</span></h4><p class="sub">'+tt.pubS+'</p><textarea class="ta" data-ta="pub" placeholder="'+esc(tt.pubPh)+'">'+esc(d.pub)+'</textarea></section>'+
+  '<section class="block fbbox"><h4>'+tt.privH+'<span>'+tt.opt+'</span></h4><p class="sub">'+tt.privS+'</p><textarea class="ta" data-ta="priv" placeholder="'+esc(tt.privPh)+'">'+esc(d.priv)+'</textarea></section>'+
+  '<p class="note" style="margin-top:10px;text-align:center">'+tt.protoNote+'</p></div></div>'+
+  '<div class="footerbar"><button class="btn primary" data-sendfb="1">'+tt.fbSend+'</button></div>';
+}
+function appPopHTML(){
+  var tt=t(), d=state.appd;
+  return '<div class="modal"><div class="panel" role="dialog" aria-label="'+esc(tt.appH)+'"><span class="eyebrow">'+tt.appE+'</span><h3>'+tt.appH+'</h3><p>'+tt.appS+'</p>'+
+    starPick("app", d.r)+'<div class="scale"><span>'+tt.appLo+'</span><span>'+tt.appHi+'</span></div>'+
+    '<div class="lbl">'+tt.appImp+'<span>'+tt.opt+'</span></div><textarea class="ta" data-ta="app" placeholder="'+esc(tt.appPh)+'">'+esc(d.txt)+'</textarea>'+
+    '<p class="small">'+tt.appNote+'</p><button class="btn primary" data-sendapp="1">'+tt.appSend+'</button>'+
+    '<button class="linkbtn" style="border:0;margin-top:6px" data-later="1">'+tt.appLater+'</button></div></div>';
 }
 function vFull(){
   var tt=t();
@@ -1151,9 +1276,11 @@ function render(keepScroll){
   else if(v==="results") html=vResults();
   else if(v==="detail") html=vDetail();
   else if(v==="saved") html=vSaved();
+  else if(v==="feedback") html=vFeedback();
   else if(v==="full") html=vFull();
   else html=vHome();
   if(state.sheet) html+=sheetHTML();
+  if(state.appPop) html+=appPopHTML();
   app.innerHTML=html;
   document.documentElement.lang=state.lang;
   var nv=app.querySelector(".view"); if(nv) nv.scrollTop = keepScroll?pos:0;
@@ -1227,12 +1354,28 @@ app.addEventListener("click",function(e){
   if(d.mode){ state.mode=d.mode; state.deck=0; render(false); return; }
   if(d.more){ state.shown+=20; render(true); return; }
   if(d.like){ toggleLike(d.like); render(true); return; }
-  if(d.unlike){ toggleLike(d.unlike); render(true); return; }
+  if(d.unlike){ if(state.view==="saved") forget(d.unlike); else toggleLike(d.unlike); render(true); return; }
+  if(d.filter){ state.filter=d.filter; render(true); return; }
+  if(d.setst){ setStatus(d.setst, d.st); render(true); return; }
+  if(d.feedback){ var mm=state.my[d.feedback]||{}; state.fb=d.feedback; state.fbd={r:mm.r||0, pub:mm.pub||"", priv:mm.priv||""}; go("feedback"); return; }
+  if(d.star){ if(d["for"]==="app") state.appd.r=+d.star; else state.fbd.r=+d.star; render(true); return; }
+  if(d.sendfb){
+    if(!state.fbd.r){ toast(t().fbNeed); return; }
+    var m2=state.my[state.fb]||{}; m2.st="done"; m2.r=state.fbd.r; m2.pub=state.fbd.pub.trim(); m2.priv=state.fbd.priv.trim();
+    state.my[state.fb]=m2; if(!isLiked(state.fb)){ state.likes.push(state.fb); store.set("ulmatch_likes", state.likes); } saveMy();
+    toast(t().fbThanks); state.filter="all";
+    if(!store.get("ulmatch_app_asked", false)){ state.appPop=true; state.appd={r:0,txt:""}; store.set("ulmatch_app_asked", true); }
+    go("saved"); return;
+  }
+  if(d.sendapp){ if(!state.appd.r){ toast(t().fbNeed); return; } store.set("ulmatch_app_rating", state.appd); state.appPop=false; toast(t().appThanks); render(true); return; }
+  if(d.later){ state.appPop=false; render(true); return; }
   if(d.swipe){ decide(d.swipe==="yes"); return; }
   if(d.restartdeck){ state.deck=0; render(false); return; }
   if(d.detail){ state.from = state.view==="saved"?"saved":(state.view==="detail"?state.from:"results"); state.detail=d.detail; go("detail"); return; }
 });
 app.addEventListener("click",function(e){ if(e.target.classList && e.target.classList.contains("sheet")){ state.sheet=false; render(true);} });
+app.addEventListener("input",function(e){ var k=e.target.dataset&&e.target.dataset.ta; if(!k) return;
+  if(k==="app") state.appd.txt=e.target.value; else if(state.fbd) state.fbd[k]=e.target.value; });
 document.addEventListener("keydown",function(e){
   if(state.view==="results" && state.mode==="swipe" && !state.sheet){
     if(e.key==="ArrowRight") decide(true); else if(e.key==="ArrowLeft") decide(false);
