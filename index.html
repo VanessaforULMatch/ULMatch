@@ -1435,7 +1435,7 @@ app.addEventListener("click",function(e){
     var m2=state.my[state.fb]||{}; m2.st="done"; m2.r=state.fbd.r; m2.pub=state.fbd.pub.trim(); m2.priv=state.fbd.priv.trim();
     state.my[state.fb]=m2; if(!isLiked(state.fb)){ state.likes.push(state.fb); store.set("ulmatch_likes", state.likes); } saveMy();
     toast(t().fbThanks); state.filter="all";
-    if(!store.get("ulmatch_app_asked", false)){ state.appPop=true; state.appd={r:0,txt:""}; store.set("ulmatch_app_asked", true); }
+    var prevApp=store.get("ulmatch_app_rating", null); state.appPop=true; state.appd={r:(prevApp&&prevApp.r)||0, txt:(prevApp&&prevApp.txt)||""};
     go("saved"); return;
   }
   if(d.sendapp){ if(!state.appd.r){ toast(t().fbNeed); return; } store.set("ulmatch_app_rating", state.appd); state.appPop=false; toast(t().appThanks); render(true); return; }
