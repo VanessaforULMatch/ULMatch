@@ -45,7 +45,9 @@ a{color:inherit}
 .view{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
 .pad{padding:16px 18px 24px}
 .topbar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--line);min-height:52px}
-.topbar h2{flex:1;margin:0;font-size:16px;font-weight:700;text-align:center}
+.topbar h2{flex:1;min-width:0;margin:0;font-size:16px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar{padding-left:8px;padding-right:8px;gap:6px}
+.tright .lang button{padding:0 8px}
 .iconbtn{width:44px;height:44px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center}
 .iconbtn:hover{background:var(--bg)}
 .lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:12px;font-weight:700}
@@ -241,6 +243,12 @@ textarea.ta{width:100%;min-height:84px;border:1px solid var(--line);border-radiu
 .linkbtn:disabled{opacity:.45;cursor:not-allowed}
 .lock{font-size:11.5px;color:var(--muted);margin:6px 2px 0;line-height:1.4}
 .myact .btn.small{width:100%;font-size:14px;white-space:nowrap;gap:6px}
+#app.cbmode{--magenta:#005FA3;--magenta-soft:#E1EEF8;--ok:#005FA3}
+.cbmode .chip[aria-pressed="true"]::before{content:"✓";font-weight:800;margin-right:2px}
+.cbmode .opt[aria-pressed="true"],.cbmode .chip[aria-pressed="true"]{border-width:3px}
+.cbmode .st.active{background:#E1EEF8;color:#005FA3}
+.cbmode .btn.primary:disabled{background:#9DB8CE}
+.tright .fzbtn svg{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -713,6 +721,8 @@ var GROUPS = {
   drive:{c:"#2F6DB5",de:"Fahren und Einsatzdienste",en:"Driving and emergency services",ic:"car"},
   society:{c:"#7A3E9D",de:"Politik, Gesundheit und Gesellschaft",en:"Politics, health and society",ic:"megaphone"}
 };
+var CBC = {people:"#005FA3",teach:"#333333",digital:"#00735A",organise:"#A34C00",hands:"#5F5300",creative:"#8E3A7E",drive:"#1E4B68",society:"#5A2D82"};
+var ORIGC = {}; Object.keys(GROUPS).forEach(function(k){ ORIGC[k]=GROUPS[k].c; });
 var Q2O = {
   kids:{de:"Kinder und Jugendliche",en:"Children and young people"},
   seniors:{de:"Ältere Menschen",en:"Older people"},
@@ -816,6 +826,7 @@ var T = {
       "Punkte: 2 je passender Tätigkeit, 1 je passender Zielgruppe, 1 für den passenden Rhythmus, 1 für die passende Tageszeit, 1 je passendem Punkt aus „Was ist Dir noch wichtig?“. Bei Gleichstand stehen Angebote von engagiert in ulm zuerst.",
       "Die Zuordnung beruht auf den Schlagworten der Website. Kennzeichen wie „Mit Einarbeitung“ stammen aus dem Beschreibungstext."],
     close:"Schließen", liked:"Gemerkt",
+    cbL:"Farbenblind-Modus", cbOn:"Farbenblind-Modus an", cbOff:"Farbenblind-Modus aus",
     fzL:"Schrift vergrößern", fzT:["Schrift: normal","Schrift: groß","Schrift: sehr groß"],
     cH:"Nachricht an {o}", cP:"Wir haben Dir eine Nachricht vorbereitet. Du musst nur noch Deinen Namen einsetzen und abschicken.",
     cNo:"Wie möchtest Du sie verschicken?", cAfter:"Wenn Du Dein Engagement gemacht hast, tippe in „Meine Engagements“ auf „Mission abgeschlossen“ und bewerte es.", cMail:"E-Mail-Programm", cGmail:"Gmail", cOutlook:"Outlook", cForm:"Kontaktformular auf der Website",
@@ -886,6 +897,7 @@ var T = {
       "Points: 2 per matching activity, 1 per matching target group, 1 for the matching rhythm, 1 for the matching time of day, 1 per match from “What else matters to you?”. On a tie, opportunities arranged by engagiert in ulm come first.",
       "Matching is based on the website's keywords. Labels such as “Training provided” come from the description text. Descriptions are in German."],
     close:"Close", liked:"Saved",
+    cbL:"Colour-blind mode", cbOn:"Colour-blind mode on", cbOff:"Colour-blind mode off",
     fzL:"Larger text", fzT:["Text: normal","Text: large","Text: extra large"],
     cH:"Message to {o}", cP:"We prepared a message for you (in German). Just add your name and send it.",
     cNo:"How would you like to send it?", cAfter:"Once you've done it, tap “Mission complete” in “My opportunities” and rate it.", cMail:"Email app", cGmail:"Gmail", cOutlook:"Outlook", cForm:"Contact form on the website",
@@ -931,6 +943,7 @@ var ICONS = {
   mail:'<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>',
   card:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="9" cy="12" r="2.2"/><path d="M13 10.5h5M13 13.5h3"/>',
   i2:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   hand:'<path d="M12 21c-4 0-7-3-7-6.5V9a1.5 1.5 0 0 1 3 0v3M8 12V5.5a1.5 1.5 0 0 1 3 0V11M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8.5C17 18 15 21 12 21z"/>'
 };
 function icon(name, size, fill){
@@ -945,7 +958,7 @@ var state = {
   prev: "home",
   mode: "list", shown: 15, deck: 0, page: 1,
   likes: store.get("ulmatch_likes", []),
-  fz: store.get("ulmatch_fz", 1), contact: null,
+  fz: store.get("ulmatch_fz", 1), contact: null, cb: store.get("ulmatch_cb", false),
   my: store.get("ulmatch_my", {}), filter: "all", fb: null, fbd: null, appPop: false, appd: {r:0, txt:""},
   detail: null, from: "results", sheet: false
 };
@@ -1064,9 +1077,11 @@ function langToggle(){
 var FZ=[1,1.15,1.3];
 function fzButton(){ var i=FZ.indexOf(state.fz); if(i<0) i=0;
   return '<button class="fzbtn" data-fz="1" aria-pressed="'+(i>0)+'" aria-label="'+t().fzL+' ('+t().fzT[i]+')" title="'+t().fzT[i]+'"><span><small>A</small>A</span></button>'; }
+function cbButton(){ return '<button class="fzbtn" data-cb="1" aria-pressed="'+!!state.cb+'" aria-label="'+t().cbL+'" title="'+t().cbL+'">'+icon("eye",20)+'</button>'; }
+function applyCB(){ Object.keys(GROUPS).forEach(function(k){ GROUPS[k].c = state.cb ? CBC[k] : ORIGC[k]; }); app.classList.toggle("cbmode", !!state.cb); }
 function topbar(title, backTo, right){
   return '<div class="topbar">'+(backTo?'<button class="iconbtn" data-go="'+backTo+'" aria-label="'+t().back+'">'+icon("back",22)+'</button>':'<span class="spacer"></span>')+
-    '<h2>'+esc(title)+'</h2><div class="tright">'+fzButton()+(right||langToggle())+'</div></div>';
+    '<h2>'+esc(title)+'</h2><div class="tright">'+fzButton()+cbButton()+(right||langToggle())+'</div></div>';
 }
 function tabbar(active){
   var tb=t().tabs, items=[["home","home"],["news","news"],["saved","heart"],["profile","user"],["settings","gear"]];
@@ -1100,7 +1115,7 @@ function rowHTML(o, extra){
 
 /* ---------- Screens ---------- */
 function vHome(){
-  var tt=t(), colors=["#C4125A","#1E4B68","#E27D00","#14958A","#7FB02A","#E8B400"], ics=["hand","heart","cal","mail","card","i2"];
+  var tt=t(), colors=state.cb?["#005FA3","#1E4B68","#A34C00","#00735A","#333333","#E8B400"]:["#C4125A","#1E4B68","#E27D00","#14958A","#7FB02A","#E8B400"], ics=["hand","heart","cal","mail","card","i2"];
   return topbar("engagiert in ulm", null)+
   '<div class="view"><div class="pad"><p class="greet">'+tt.greet+'</p>'+
   '<section class="teaser"><span class="eyebrow">'+tt.neu+'</span><h3>'+tt.teaserH+'</h3><p>'+tt.teaserP+'</p>'+
@@ -1368,6 +1383,7 @@ app.addEventListener("click",function(e){
   var d=b.dataset;
   if(d.closesheet){ state.sheet=false; render(true); return; }
   if(d.closecontact){ state.contact=null; render(true); return; }
+  if(d.cb){ state.cb=!state.cb; store.set("ulmatch_cb", state.cb); applyCB(); render(true); toast(state.cb?t().cbOn:t().cbOff); return; }
   if(d.fz){ var fi=(FZ.indexOf(state.fz)+1)%FZ.length; state.fz=FZ[fi]; store.set("ulmatch_fz", state.fz); render(true); toast(t().fzT[fi]); return; }
   if(d.contact){ var oc=BYID[d.contact]; markContacted(d.contact); state.contact=d.contact; render(true); return; }
   if(d.lang){ state.lang=d.lang; store.set("ulmatch_lang",d.lang); render(true); return; }
@@ -1439,6 +1455,7 @@ document.addEventListener("keydown",function(e){
   if(e.key==="Escape" && (state.sheet||state.contact)){ state.sheet=false; state.contact=null; render(true); }
 });
 
+applyCB();
 render(false);
 loadData().then(function(){ if(state.view==="results"||state.view==="saved") render(true); }).catch(function(){
   toast(state.lang==="de"?"Angebote konnten nicht geladen werden. Bitte Seite neu laden.":"Could not load opportunities. Please reload the page.");
