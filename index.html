@@ -723,17 +723,14 @@ var QNO = {
 var Q4O = {
   ulm:{de:"Ulm",en:"Ulm"}, neuulm:{de:"Neu-Ulm",en:"Neu-Ulm"}, region:{de:"Auch im Umland",en:"Surrounding area too"}
 };
-var Q5O = {
-  good:{de:"Gut",en:"Good",sde:"Ich verstehe und spreche gut Deutsch",sen:"I understand and speak German well"},
-  learning:{de:"Ich lerne noch Deutsch",en:"I am still learning German",sde:"Zeige mir Angebote, die auch mit wenig Deutsch gehen",sen:"Show me opportunities that work with little German"}
+var QTO = {
+  weekday:{de:"Unter der Woche",en:"On weekdays",sde:"Montag bis Freitag, tagsüber",sen:"Monday to Friday, daytime"},
+  evening:{de:"Abends",en:"In the evening",sde:"Zum Beispiel nach 17 Uhr",sen:"For example after 5 pm"},
+  weekend:{de:"Am Wochenende",en:"At the weekend",sde:"Samstag oder Sonntag",sen:"Saturday or Sunday"},
+  any:{de:"Ist mir egal",en:"Doesn't matter",sde:"Alle Zeiten anzeigen",sen:"Show all times"}
 };
-var Q6O = {
-  "none":{de:"Nein",en:"No"},
-  "Bewegen":{de:"Eingeschränkte Mobilität",en:"Limited mobility"},
-  "Sehen":{de:"Eingeschränktes Sehen",en:"Visual impairment"},
-  "Hören":{de:"Eingeschränktes Hören",en:"Hearing impairment"},
-  "Lesen und Schreiben":{de:"Schwierigkeiten mit Lesen und Schreiben",en:"Difficulties with reading and writing"}
-};
+var QTMAP = {weekday:["unter der Woche","vormittags","nachmittags"], evening:["abends"], weekend:["Wochenende"]};
+var QWO = ["team","cert","expenses","online","credit"];
 var FLAGS = {
   training:{de:"Mit Einarbeitung",en:"Training provided"},
   trial:{de:"Schnuppern möglich",en:"Trial visit possible"},
@@ -763,8 +760,8 @@ var T = {
       {e:"Zeit",h:"Wie möchtest Du Dich engagieren?",s:"Wähle eine Antwort."},
       {e:"Einstieg",h:"Was hilft Dir beim Start?",s:"Mehrere gehen auch. Angebote ohne Angabe zeigen wir trotzdem, nur weiter unten."},
       {e:"Ort",h:"Wo möchtest Du Dich engagieren?",s:"Mehrfachauswahl möglich."},
-      {e:"Sprache",h:"Wie gut sprichst Du Deutsch?",s:"Damit wir Dir passende Angebote zeigen."},
-      {e:"Fast geschafft",h:"Sollen wir noch etwas berücksichtigen?",s:"Wenn Du etwas auswählst, zeigen wir nur Angebote, die dafür ausdrücklich geeignet sind."}
+      {e:"Tageszeit",h:"Wann hast Du meistens Zeit?",s:"Mehrere gehen auch. Angebote ohne Angabe zeigen wir trotzdem, nur weiter unten.",any:"Ist mir egal"},
+      {e:"Fast geschafft",h:"Was ist Dir noch wichtig?",s:"Mehrere gehen auch. Passende Angebote rücken nach oben, es fällt nichts raus.",any:"Nichts Bestimmtes"}
     ],
     quote:"Noch keinen Plan? Kein Problem. Wähl einfach, was Dich spontan anspricht.",
     resE:"Dein Ergebnis", resH:"Hier kannst Du etwas bewegen.", found:"<b>{n}</b> passende Angebote gefunden",
@@ -799,9 +796,9 @@ var T = {
     m:{city:"In {c}",german:"Auch mit wenig Deutsch möglich",fmt:"Passt zu: {f}",eiu:"Vermittelt von engagiert in ulm"},
     loading:"Angebote werden geladen …",
     howText:["ULMatch durchsucht alle Angebote, die auf engagiert-in-ulm.de stehen (Stand 17.11.2026). Angebote mit Termin vor Februar 2027 sind nicht dabei.",
-      "Tätigkeit, Zeit, Ort, Sprache und die optionale Frage filtern: Angebote, die nicht passen, werden ausgeblendet. Angebote ohne Angabe zum Rhythmus bleiben drin.",
+      "Tätigkeit, Rhythmus und Ort filtern: Angebote, die nicht passen, werden ausgeblendet. Angebote ohne Angabe zum Rhythmus bleiben drin.",
       "„Für wen“ filtert nicht, sondern sortiert: Treffer rücken nach oben.",
-      "Punkte: 2 je passender Tätigkeit, 1 je passender Zielgruppe, 1 für den passenden Rhythmus. Bei Gleichstand stehen Angebote von engagiert in ulm zuerst.",
+      "Punkte: 2 je passender Tätigkeit, 1 je passender Zielgruppe, 1 für den passenden Rhythmus, 1 für die passende Tageszeit, 1 je passendem Punkt aus „Was ist Dir noch wichtig?“. Bei Gleichstand stehen Angebote von engagiert in ulm zuerst.",
       "Die Zuordnung beruht auf den Schlagworten der Website. Kennzeichen wie „Mit Einarbeitung“ stammen aus dem Beschreibungstext."],
     close:"Schließen", liked:"Gemerkt",
     mailBtn:"Kontakt aufnehmen", siteBtn:"Zum Angebot", details:"Details",
@@ -810,7 +807,7 @@ var T = {
     copyMail:"Adresse kopieren", copyText:"Text kopieren", copied:"Kopiert", fallback:"Öffnet sich nichts?",
     fullE:"Vollversion", fullH:"Diese Funktion gibt es in der App", fullP:"Der Prototyp zeigt nur ULMatch. Spontan unterstützen, Kalender, Ehrenamtskarte und alles Weitere findest Du in der App von engagiert in ulm.",
     fullBtn:"App holen", fullBack:"Zurück zu ULMatch",
-    howExtra:"„Was hilft Dir beim Start?“ sortiert ebenfalls nur: Angebote mit Einarbeitung, Schnuppern oder ohne Vorkenntnisse rücken nach oben, Angebote ohne Angabe bleiben in der Liste."
+    howExtra:"„Was hilft Dir beim Start?“, „Wann hast Du meistens Zeit?“ und „Was ist Dir noch wichtig?“ sortieren nur: Treffer rücken nach oben, Angebote ohne Angabe bleiben in der Liste. Die Tageszeit steht nur bei etwa jedem dritten Angebot; „flexibel nach Absprache“ passt zu jeder Zeit."
   },
   en:{
     greet:"Hello, great that you want to volunteer in Ulm!", neu:"New · ULMatch", teaserH:"What suits you?",
@@ -829,8 +826,8 @@ var T = {
       {e:"Time",h:"How would you like to get involved?",s:"Choose one answer."},
       {e:"Getting started",h:"What would help you get started?",s:"Several are fine. Opportunities without this information still show up, just further down."},
       {e:"Place",h:"Where would you like to volunteer?",s:"You can choose several."},
-      {e:"Language",h:"How good is your German?",s:"So we can show you suitable opportunities."},
-      {e:"Almost done",h:"Anything else we should consider?",s:"If you pick something, we only show opportunities that are explicitly suitable for it."}
+      {e:"Time of day",h:"When do you usually have time?",s:"Several are fine. Opportunities without this information still show up, just further down.",any:"Doesn't matter"},
+      {e:"Almost done",h:"What else matters to you?",s:"Several are fine. Matching opportunities move up, nothing is hidden.",any:"Nothing in particular"}
     ],
     quote:"No idea yet? No problem. Just pick what speaks to you.",
     resE:"Your result", resH:"This is where you can make a difference.", found:"<b>{n}</b> matching opportunities found",
@@ -865,9 +862,9 @@ var T = {
     m:{city:"In {c}",german:"Possible with little German",fmt:"Fits: {f}",eiu:"Arranged by engagiert in ulm"},
     loading:"Loading opportunities …",
     howText:["ULMatch searches all opportunities listed on engagiert-in-ulm.de (as of 17 Nov 2026). Opportunities with a date before February 2027 are not included.",
-      "Activity, time, place, language and the optional question are filters: opportunities that don't fit are hidden. Opportunities without a stated rhythm stay in.",
+      "Activity, rhythm and place are filters: opportunities that don't fit are hidden. Opportunities without a stated rhythm stay in.",
       "“Who for” does not filter, it sorts: matches move up.",
-      "Points: 2 per matching activity, 1 per matching target group, 1 for the matching rhythm. On a tie, opportunities arranged by engagiert in ulm come first.",
+      "Points: 2 per matching activity, 1 per matching target group, 1 for the matching rhythm, 1 for the matching time of day, 1 per match from “What else matters to you?”. On a tie, opportunities arranged by engagiert in ulm come first.",
       "Matching is based on the website's keywords. Labels such as “Training provided” come from the description text. Descriptions are in German."],
     close:"Close", liked:"Saved",
     mailBtn:"Get in touch", siteBtn:"View opportunity", details:"Details",
@@ -876,7 +873,7 @@ var T = {
     copyMail:"Copy address", copyText:"Copy text", copied:"Copied", fallback:"Nothing opens?",
     fullE:"Full version", fullH:"This feature is in the app", fullP:"The prototype only shows ULMatch. Spontaneous help, calendar, volunteer card and everything else are in the engagiert in ulm app.",
     fullBtn:"Get the app", fullBack:"Back to ULMatch",
-    howExtra:"“What would help you get started?” also only sorts: opportunities with training, trial visits or no experience needed move up, the others stay in the list."
+    howExtra:"“What would help you get started?”, “When do you usually have time?” and “What else matters to you?” only sort: matches move up, opportunities without this information stay in the list. Only about one in three opportunities states a time of day; “flexible by arrangement” fits any time."
   }
 };
 
@@ -922,7 +919,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 var state = {
   lang: store.get("ulmatch_lang","de"),
   view: "home", qi: 0,
-  ans: {q1:[], q2:[], q3:null, qn:[], q4:["ulm","neuulm"], q5:null, q6:["none"]},
+  ans: {q1:[], q2:[], q3:null, qn:[], q4:["ulm","neuulm"], qt:[], qw:[]},
   prev: "home",
   mode: "list", shown: 15, deck: 0,
   likes: store.get("ulmatch_likes", []),
@@ -950,8 +947,6 @@ function loadData(){
 function match(a){
   var pool = DATA.filter(function(o){
     if(a.q4.length && a.q4.indexOf(o.city)<0) return false;
-    if(a.q5==="learning" && o.es.indexOf("Deutsch sprechen")<0) return false;
-    for(var i=0;i<a.q6.length;i++){ if(a.q6[i]!=="none" && o.es.indexOf(a.q6[i])<0) return false; }
     if(a.q3 && a.q3!=="any" && o.q3.length && o.q3.indexOf(a.q3)<0) return false;
     return true;
   });
@@ -961,12 +956,16 @@ function match(a){
   if(q1on && res.length<3 && pool.length>=3){ res = pool; relaxed = true; }
   var q2on = a.q2.length && a.q2.indexOf("any")<0;
   var qnon = a.qn.length && a.qn.indexOf("any")<0;
+  var qton = a.qt.length && a.qt.indexOf("any")<0, qwon = a.qw.length && a.qw.indexOf("any")<0;
   var scored = res.map(function(o){
     var h1 = q1on ? o.q1.filter(function(g){return a.q1.indexOf(g)>=0;}) : [];
     var h2 = q2on ? o.q2.filter(function(g){return a.q2.indexOf(g)>=0;}) : [];
     var h3 = (a.q3 && a.q3!=="any" && o.q3.indexOf(a.q3)>=0);
     var h4 = qnon ? o.f.filter(function(f){return a.qn.indexOf(f)>=0;}) : [];
-    return {o:o, h1:h1, h2:h2, h3:h3, h4:h4, s: 2*h1.length + h2.length + (h3?1:0) + h4.length};
+    var zt = o.zt||"", flex = zt.indexOf("flexibel")>=0;
+    var h5 = qton ? a.qt.filter(function(k){ return flex || QTMAP[k].some(function(w){return zt.indexOf(w)>=0;}); }) : [];
+    var h6 = qwon ? o.f.filter(function(f){return a.qw.indexOf(f)>=0;}) : [];
+    return {o:o, h1:h1, h2:h2, h3:h3, h4:h4, h5:h5, h6:h6, s: 2*h1.length + h2.length + (h3?1:0) + h4.length + (h5.length?1:0) + h6.length};
   });
   scored.sort(function(x,y){
     if(y.s!==x.s) return y.s-x.s;
@@ -984,13 +983,14 @@ function reasons(h){
   h.h2.forEach(function(g){r.push((state.lang==="de"?"Für: ":"For: ")+L(Q2O[g]));});
   if(h.h3) r.push(L(Q3O[state.ans.q3]));
   (h.h4||[]).forEach(function(f){r.push(L(FLAGS[f]));});
+  (h.h5||[]).forEach(function(k){r.push((state.lang==="de"?"Zeit: ":"Time: ")+L(QTO[k]));});
+  (h.h6||[]).forEach(function(f){r.push(L(FLAGS[f]));});
   if(state.ans.q4.length<3) r.push(fmt(tt.m.city,{c:h.o.c==="Ulm (mehrere Orte)"?"Ulm":h.o.c}));
-  if(state.ans.q5==="learning") r.push(tt.m.german);
   return r.slice(0,5);
 }
 function hitFor(o){
   if(RESULT){ for(var i=0;i<RESULT.items.length;i++){ if(RESULT.items[i].o===o) return RESULT.items[i]; } }
-  return {o:o,h1:[],h2:[],h3:false,h4:[],s:0};
+  return {o:o,h1:[],h2:[],h3:false,h4:[],h5:[],h6:[],s:0};
 }
 var SITE_APP = "https://www.engagiert-in-ulm.de/app";
 function mailParts(o){
@@ -1097,8 +1097,8 @@ function canNext(i){
   if(i===2) return !!a.q3;
   if(i===3) return a.qn.length>0;
   if(i===4) return a.q4.length>0;
-  if(i===5) return !!a.q5;
-  return a.q6.length>0;
+  if(i===5) return a.qt.length>0;
+  return a.qw.length>0;
 }
 function vQuestion(i){
   var tt=t(), q=tt.q[i], a=state.ans, body="";
@@ -1123,13 +1123,13 @@ function vQuestion(i){
       return '<button class="opt" data-q="q4" data-v="'+k+'" aria-pressed="'+(a.q4.indexOf(k)>=0)+'"><span><b>'+L(Q4O[k])+'</b></span><span class="radio" style="border-radius:6px"></span></button>';
     }).join("")+'</div>';
   } else if(i===5){
-    body = '<div class="options">'+Object.keys(Q5O).map(function(k){var o=Q5O[k];
-      return '<button class="opt" data-q="q5" data-v="'+k+'" aria-pressed="'+(a.q5===k)+'"><span><b>'+L(o)+'</b><small>'+(state.lang==="de"?o.sde:o.sen)+'</small></span><span class="radio"></span></button>';
+    body = '<div class="options">'+Object.keys(QTO).map(function(k){var o=QTO[k];
+      return '<button class="opt" data-q="qt" data-v="'+k+'" aria-pressed="'+(a.qt.indexOf(k)>=0)+'"><span><b>'+L(o)+'</b><small>'+(state.lang==="de"?o.sde:o.sen)+'</small></span><span class="radio" style="border-radius:6px"></span></button>';
     }).join("")+'</div>';
   } else {
-    body = '<div class="chips">'+Object.keys(Q6O).map(function(k){
-      return '<button class="chip" data-q="q6" data-v="'+esc(k)+'" aria-pressed="'+(a.q6.indexOf(k)>=0)+'">'+esc(L(Q6O[k]))+'</button>';
-    }).join("")+'</div>';
+    body = '<div class="chips">'+QWO.map(function(k){
+      return '<button class="chip" data-q="qw" data-v="'+k+'" aria-pressed="'+(a.qw.indexOf(k)>=0)+'">'+esc(L(FLAGS[k]))+'</button>';
+    }).join("")+'<button class="chip" data-q="qw" data-v="any" aria-pressed="'+(a.qw.indexOf("any")>=0)+'">'+q.any+'</button></div>';
   }
   var NQ=7, last = i===NQ-1;
   return topbar("ULMatch", i===0?"intro":"q"+(i-1))+
@@ -1326,7 +1326,6 @@ app.addEventListener("click",function(e){
   if(d.copytext){ var mp=mailParts(BYID[d.copytext]); copy(mp.subj+"\n\n"+mp.body); return; }
   if(d.how){ state.sheet=true; render(true); return; }
   if(d.go){
-    if(d.skip) state.ans.q6=[];
     if(d.go==="results" && !DATA){ go("results"); return; }
     go(d.go); return;
   }
@@ -1340,14 +1339,14 @@ app.addEventListener("click",function(e){
       else { a.q2=a.q2.filter(function(x){return x!=="any";}); var j=a.q2.indexOf(v); if(j>=0) a.q2.splice(j,1); else a.q2.push(v); }
     } else if(d.q==="q3"){ a.q3=v; }
     else if(d.q==="q4"){ var k=a.q4.indexOf(v); if(k>=0) a.q4.splice(k,1); else a.q4.push(v); }
-    else if(d.q==="q5"){ a.q5=v; }
     else if(d.q==="qn"){
       if(v==="any") a.qn = a.qn.indexOf("any")>=0?[]:["any"];
       else { a.qn=a.qn.filter(function(x){return x!=="any";}); var n=a.qn.indexOf(v); if(n>=0) a.qn.splice(n,1); else a.qn.push(v); }
     }
-    else if(d.q==="q6"){
-      if(v==="none") a.q6=["none"];
-      else { a.q6=a.q6.filter(function(x){return x!=="none";}); var m=a.q6.indexOf(v); if(m>=0) a.q6.splice(m,1); else a.q6.push(v); if(!a.q6.length) a.q6=["none"]; }
+    else if(d.q==="qt" || d.q==="qw"){
+      var arr=a[d.q];
+      if(v==="any") a[d.q] = arr.indexOf("any")>=0?[]:["any"];
+      else { a[d.q]=arr.filter(function(x){return x!=="any";}); var n2=a[d.q].indexOf(v); if(n2>=0) a[d.q].splice(n2,1); else a[d.q].push(v); }
     }
     render(true); return;
   }
