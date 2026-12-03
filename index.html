@@ -230,6 +230,14 @@ textarea.ta{width:100%;min-height:84px;border:1px solid var(--line);border-radiu
 .reviews .one{border-top:1px solid var(--line);padding-top:8px;margin-top:8px;font-size:13.5px}
 .note .lang{display:inline-flex;vertical-align:middle}
 .resfoot{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:14px}
+.fzbtn{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--petrol);font-weight:800;display:grid;place-items:center;flex:none;padding:0;line-height:1}
+.fzbtn small{font-size:11px}.fzbtn span{font-size:17px}
+.fzbtn[aria-pressed="true"]{background:var(--petrol);border-color:var(--petrol);color:#fff}
+.tright{display:flex;gap:6px;align-items:center;flex:none}
+.view{zoom:var(--fz,1)}
+.csheet .to{font-size:13px;color:var(--muted);margin:0 0 10px;word-break:break-all}
+.csheet .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.csheet .grid .linkbtn{justify-content:center}
 </style>
 </head>
 <body>
@@ -804,6 +812,9 @@ var T = {
       "Punkte: 2 je passender Tätigkeit, 1 je passender Zielgruppe, 1 für den passenden Rhythmus, 1 für die passende Tageszeit, 1 je passendem Punkt aus „Was ist Dir noch wichtig?“. Bei Gleichstand stehen Angebote von engagiert in ulm zuerst.",
       "Die Zuordnung beruht auf den Schlagworten der Website. Kennzeichen wie „Mit Einarbeitung“ stammen aus dem Beschreibungstext."],
     close:"Schließen", liked:"Gemerkt",
+    fzL:"Schrift vergrößern", fzT:["Schrift: normal","Schrift: groß","Schrift: sehr groß"],
+    cH:"Nachricht an {o}", cP:"Dein E-Mail-Programm öffnet sich mit einer fertigen Nachricht. Du musst nur noch Deinen Namen einsetzen und abschicken.",
+    cNo:"Nichts passiert? Dann wähle hier:", cMail:"E-Mail-Programm", cGmail:"Gmail", cOutlook:"Outlook", cForm:"Kontaktformular auf der Website",
     mailBtn:"Kontakt aufnehmen", siteBtn:"Zum Angebot", details:"Details",
     mailNote:"Öffnet Dein E-Mail-Programm mit einer fertigen Nachricht an die Organisation. Du musst nur noch Deinen Namen einsetzen und abschicken.",
     noMail:"Für dieses Angebot ist keine E-Mail-Adresse hinterlegt. Nutze das Kontaktformular auf der Angebotsseite.",
@@ -870,6 +881,9 @@ var T = {
       "Points: 2 per matching activity, 1 per matching target group, 1 for the matching rhythm, 1 for the matching time of day, 1 per match from “What else matters to you?”. On a tie, opportunities arranged by engagiert in ulm come first.",
       "Matching is based on the website's keywords. Labels such as “Training provided” come from the description text. Descriptions are in German."],
     close:"Close", liked:"Saved",
+    fzL:"Larger text", fzT:["Text: normal","Text: large","Text: extra large"],
+    cH:"Message to {o}", cP:"Your email app opens with a ready-made message (in German). Just add your name and send it.",
+    cNo:"Nothing happened? Choose here:", cMail:"Email app", cGmail:"Gmail", cOutlook:"Outlook", cForm:"Contact form on the website",
     mailBtn:"Get in touch", siteBtn:"View opportunity", details:"Details",
     mailNote:"Opens your email app with a ready-made message to the organisation (in German). Just add your name and send it.",
     noMail:"No email address is listed for this opportunity. Please use the contact form on the opportunity page.",
@@ -926,6 +940,7 @@ var state = {
   prev: "home",
   mode: "list", shown: 15, deck: 0, page: 1,
   likes: store.get("ulmatch_likes", []),
+  fz: store.get("ulmatch_fz", 1), contact: null,
   my: store.get("ulmatch_my", {}), filter: "all", fb: null, fbd: null, appPop: false, appd: {r:0, txt:""},
   detail: null, from: "results", sheet: false
 };
@@ -1009,7 +1024,7 @@ function mailParts(o){
 function mailHref(o){ var p=mailParts(o); return "mailto:"+p.to+"?subject="+encodeURIComponent(p.subj)+"&body="+encodeURIComponent(p.body); }
 function contactButtons(o, big){
   var tt=t();
-  var mail = o.m ? '<a class="btn primary'+(big?'':' small')+'" style="'+(big?'':'flex:1')+'" href="'+esc(mailHref(o))+'" target="_blank" rel="noopener">'+icon("mail",18)+tt.mailBtn+'</a>'
+  var mail = o.m ? '<button class="btn primary'+(big?'':' small')+'" style="'+(big?'':'flex:1')+'" data-contact="'+esc(o.id)+'">'+icon("mail",18)+tt.mailBtn+'</button>'
                  : '<a class="btn primary'+(big?'':' small')+'" style="'+(big?'':'flex:1')+'" href="'+esc(o.l)+'" target="_blank" rel="noopener">'+icon("ext",18)+tt.mailBtn+'</a>';
   return mail;
 }
@@ -1040,9 +1055,12 @@ function starPick(target, val){
 function langToggle(){
   return '<div class="lang" role="group" aria-label="Sprache / Language"><button data-lang="de" aria-pressed="'+(state.lang==="de")+'">DE</button><button data-lang="en" aria-pressed="'+(state.lang==="en")+'">EN</button></div>';
 }
+var FZ=[1,1.15,1.3];
+function fzButton(){ var i=FZ.indexOf(state.fz); if(i<0) i=0;
+  return '<button class="fzbtn" data-fz="1" aria-pressed="'+(i>0)+'" aria-label="'+t().fzL+' ('+t().fzT[i]+')" title="'+t().fzT[i]+'"><span><small>A</small>A</span></button>'; }
 function topbar(title, backTo, right){
   return '<div class="topbar">'+(backTo?'<button class="iconbtn" data-go="'+backTo+'" aria-label="'+t().back+'">'+icon("back",22)+'</button>':'<span class="spacer"></span>')+
-    '<h2>'+esc(title)+'</h2>'+(right||langToggle())+'</div>';
+    '<h2>'+esc(title)+'</h2><div class="tright">'+fzButton()+(right||langToggle())+'</div></div>';
 }
 function tabbar(active){
   var tb=t().tabs, items=[["home","home"],["news","news"],["saved","heart"],["profile","user"],["settings","gear"]];
@@ -1175,7 +1193,7 @@ function deckHTML(items, moreBtn){
   return '<div class="deck"><div class="swipecard" id="swipecard">'+
     '<article class="card"><div class="band" style="background:'+G.c+';height:84px"><span class="grp">'+esc(L(G))+'</span><span style="color:#fff">'+icon(G.ic,48)+'</span></div>'+
     '<div class="body">'+(i===0?'<span class="top-badge">'+tt.top+'</span>':'')+'<h3>'+esc(o.t)+'</h3><div class="meta">'+icon("pin",15)+esc(o.c)+(o.o?' · '+esc(o.o):'')+'</div>'+
-    '<p class="k">'+esc(o.k||o.d)+'</p>'+(why.length?'<ul class="why">'+why.slice(0,3).map(function(w){return '<li>'+esc(w)+'</li>';}).join("")+'</ul>':'')+
+    '<p class="k">'+esc(o.k||o.d)+'</p>'+(why.length?'<ul class="why">'+why.slice(0,state.fz>1?2:3).map(function(w){return '<li>'+esc(w)+'</li>';}).join("")+'</ul>':'')+
     (o.f.length?'<div class="pills">'+o.f.slice(0,2).map(function(f){return '<span class="pill">'+esc(L(FLAGS[f]))+'</span>';}).join("")+'</div>':'')+
     '</div></article><span class="stamp yes">'+tt.yes+'</span><span class="stamp no">'+tt.no+'</span></div></div>'+
     '<div class="swipebtns"><button class="round no" data-swipe="no" aria-label="'+tt.no+'">'+icon("x",28)+'</button>'+
@@ -1265,6 +1283,20 @@ function vFull(){
   '<a class="btn primary" href="'+SITE_APP+'" target="_blank" rel="noopener">'+tt.fullBtn+icon("ext",18)+'</a>'+
   '<button class="btn ghost" data-go="intro">'+tt.fullBack+'</button><p class="note">engagiert-in-ulm.de/app</p></div></div>'+tabbar(state.prevTab||"");
 }
+function contactSheetHTML(){
+  var tt=t(), o=BYID[state.contact]; if(!o) return "";
+  var p=mailParts(o), q=function(x){return encodeURIComponent(x);};
+  var gmail="https://mail.google.com/mail/?view=cm&fs=1&to="+q(p.to)+"&su="+q(p.subj)+"&body="+q(p.body);
+  var outlook="https://outlook.office.com/mail/deeplink/compose?to="+q(p.to)+"&subject="+q(p.subj)+"&body="+q(p.body);
+  return '<div class="sheet" data-closecontact="1"><div class="panel csheet" role="dialog" aria-label="'+esc(fmt(tt.cH,{o:o.o||o.t}))+'"><h3>'+esc(fmt(tt.cH,{o:o.o||o.t}))+'</h3>'+
+    '<p class="to">'+icon("mail",14)+' '+esc(p.to)+'</p><p>'+tt.cP+'</p><p style="margin-top:10px"><b>'+tt.cNo+'</b></p>'+
+    '<div class="grid"><a class="linkbtn" href="'+esc(mailHref(o))+'">'+icon("mail",16)+tt.cMail+'</a>'+
+    '<a class="linkbtn" href="'+esc(gmail)+'" target="_blank" rel="noopener">'+tt.cGmail+icon("ext",14)+'</a>'+
+    '<a class="linkbtn" href="'+esc(outlook)+'" target="_blank" rel="noopener">'+tt.cOutlook+icon("ext",14)+'</a>'+
+    '<a class="linkbtn" href="'+esc(o.l)+'" target="_blank" rel="noopener">'+(state.lang==="de"?"Website":"Website")+icon("ext",14)+'</a>'+
+    '<button class="linkbtn" data-copymail="'+esc(o.id)+'">'+tt.copyMail+'</button><button class="linkbtn" data-copytext="'+esc(o.id)+'">'+tt.copyText+'</button></div>'+
+    '<button class="btn primary" data-closecontact="1">'+tt.close+'</button></div></div>';
+}
 function sheetHTML(){
   var tt=t();
   return '<div class="sheet"><div class="panel" role="dialog" aria-label="'+tt.how+'"><h3>'+tt.how+'</h3><ul>'+tt.howText.concat([tt.howExtra]).map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul><button class="btn primary" data-closesheet="1">'+tt.close+'</button></div></div>';
@@ -1284,8 +1316,10 @@ function render(keepScroll){
   else html=vHome();
   if(state.sheet) html+=sheetHTML();
   if(state.appPop) html+=appPopHTML();
+  if(state.contact) html+=contactSheetHTML();
   app.innerHTML=html;
   document.documentElement.lang=state.lang;
+  app.style.setProperty("--fz", state.fz);
   var nv=app.querySelector(".view"); if(nv) nv.scrollTop = keepScroll?pos:0;
   if(v==="results" && state.mode==="swipe") bindSwipe();
 }
@@ -1307,7 +1341,7 @@ function fitDeck(){
   var deck=app.querySelector(".deck"), view=app.querySelector(".view"); if(!deck||!view) return;
   var top=deck.getBoundingClientRect().top - view.getBoundingClientRect().top + view.scrollTop;
   var avail=view.clientHeight - top - 120;
-  deck.style.height = Math.max(340, Math.min(470, avail))+"px";
+  var z=state.fz||1; deck.style.height = Math.max(z>1?260:340, Math.min(470, avail/z))+"px";
 }
 function bindSwipe(){
   fitDeck();
@@ -1326,6 +1360,9 @@ app.addEventListener("click",function(e){
   var b=e.target.closest("button"); if(!b) return;
   var d=b.dataset;
   if(d.closesheet){ state.sheet=false; render(true); return; }
+  if(d.closecontact){ state.contact=null; render(true); return; }
+  if(d.fz){ var fi=(FZ.indexOf(state.fz)+1)%FZ.length; state.fz=FZ[fi]; store.set("ulmatch_fz", state.fz); render(true); toast(t().fzT[fi]); return; }
+  if(d.contact){ var oc=BYID[d.contact]; state.contact=d.contact; render(true); try{ window.location.href=mailHref(oc); }catch(err){} return; }
   if(d.lang){ state.lang=d.lang; store.set("ulmatch_lang",d.lang); render(true); return; }
   if(d.proto){ state.prev=state.view; state.prevTab="home"; go("full"); return; }
   if(d.tab){
@@ -1384,14 +1421,14 @@ app.addEventListener("click",function(e){
   if(d.restartdeck){ state.deck=0; render(false); return; }
   if(d.detail){ state.from = state.view==="saved"?"saved":(state.view==="detail"?state.from:"results"); state.detail=d.detail; go("detail"); return; }
 });
-app.addEventListener("click",function(e){ if(e.target.classList && e.target.classList.contains("sheet")){ state.sheet=false; render(true);} });
+app.addEventListener("click",function(e){ if(e.target.classList && e.target.classList.contains("sheet")){ state.sheet=false; state.contact=null; render(true);} });
 app.addEventListener("input",function(e){ var k=e.target.dataset&&e.target.dataset.ta; if(!k) return;
   if(k==="app") state.appd.txt=e.target.value; else if(state.fbd) state.fbd[k]=e.target.value; });
 document.addEventListener("keydown",function(e){
   if(state.view==="results" && state.mode==="swipe" && !state.sheet){
     if(e.key==="ArrowRight") decide(true); else if(e.key==="ArrowLeft") decide(false);
   }
-  if(e.key==="Escape" && state.sheet){ state.sheet=false; render(true); }
+  if(e.key==="Escape" && (state.sheet||state.contact)){ state.sheet=false; state.contact=null; render(true); }
 });
 
 render(false);
