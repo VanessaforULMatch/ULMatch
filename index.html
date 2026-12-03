@@ -126,7 +126,8 @@ h1.big{font-size:28px;line-height:1.12;margin:0 0 8px;text-wrap:balance}
 .card .body{padding:14px 16px 16px;display:grid;gap:6px}
 .top-badge{justify-self:start;line-height:1.2;background:var(--magenta);color:#fff;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;border-radius:6px;padding:4px 8px}
 .card h3{margin:0;font-size:17px;line-height:1.25}
-.meta{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.meta{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:flex-start;flex-wrap:nowrap;line-height:1.35}
+.meta svg{flex:none;margin-top:1px}
 .why{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:4px;font-size:13px}
 .why li{display:flex;gap:6px;align-items:flex-start}
 .why li::before{content:"";flex:none;width:16px;height:16px;margin-top:1px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.2l2.6 2.6L12 5.4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
@@ -146,12 +147,12 @@ h1.big{font-size:28px;line-height:1.12;margin:0 0 8px;text-wrap:balance}
 .deck{position:relative;height:470px;margin-top:4px}
 .swipecard{position:absolute;inset:0;touch-action:pan-y;user-select:none;transition:transform .25s ease, opacity .25s}
 .swipecard .card{height:100%;grid-template-rows:auto 1fr}
-.swipecard .body{overflow:hidden}
-.swipecard .k{font-size:14px;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.swipecard .body{overflow:hidden;grid-auto-rows:max-content;align-content:start}
+.swipecard .k{flex-shrink:0;font-size:14px;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .stamp{position:absolute;top:22px;padding:6px 12px;border:3px solid;border-radius:10px;font-weight:900;font-size:18px;opacity:0;transition:opacity .1s;background:rgba(255,255,255,.9)}
 .stamp.yes{left:20px;color:var(--ok);border-color:var(--ok);transform:rotate(-12deg)}
 .stamp.no{right:20px;color:#B3261E;border-color:#B3261E;transform:rotate(12deg)}
-.swipebtns{display:flex;justify-content:center;gap:28px;margin-top:14px;align-items:center}
+.swipebtns{display:flex;justify-content:center;gap:28px;margin-top:10px;align-items:center;position:sticky;bottom:0;z-index:2;padding:10px 0 8px;background:linear-gradient(rgba(238,242,245,0),var(--bg) 35%)}
 .round{width:62px;height:62px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;box-shadow:0 6px 14px rgba(22,40,58,.08)}
 .round.yes{color:var(--magenta);border-color:var(--magenta)}
 .round.no{color:#6B7785}
@@ -227,6 +228,8 @@ textarea.ta{width:100%;min-height:84px;border:1px solid var(--line);border-radiu
 .modal .lbl span{font-weight:400;font-size:11px;color:var(--muted)}
 .modal .small{font-size:11.5px;text-align:left;margin:8px 0 12px}
 .reviews .one{border-top:1px solid var(--line);padding-top:8px;margin-top:8px;font-size:13.5px}
+.note .lang{display:inline-flex;vertical-align:middle}
+.resfoot{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:14px}
 </style>
 </head>
 <body>
@@ -730,7 +733,7 @@ var QTO = {
   any:{de:"Ist mir egal",en:"Doesn't matter",sde:"Alle Zeiten anzeigen",sen:"Show all times"}
 };
 var QTMAP = {weekday:["unter der Woche","vormittags","nachmittags"], evening:["abends"], weekend:["Wochenende"]};
-var QWO = ["team","cert","expenses","online","credit"];
+var QWO = ["team","cert","online","credit"];
 var FLAGS = {
   training:{de:"Mit Einarbeitung",en:"Training provided"},
   trial:{de:"Schnuppern möglich",en:"Trial visit possible"},
@@ -764,7 +767,7 @@ var T = {
       {e:"Fast geschafft",h:"Was ist Dir noch wichtig?",s:"Mehrere gehen auch. Passende Angebote rücken nach oben, es fällt nichts raus.",any:"Nichts Bestimmtes"}
     ],
     quote:"Noch keinen Plan? Kein Problem. Wähl einfach, was Dich spontan anspricht.",
-    resE:"Dein Ergebnis", resH:"Hier kannst Du etwas bewegen.", found:"<b>{n}</b> passende Angebote gefunden",
+    resE:"Dein Ergebnis", resH:"Hier kannst Du etwas bewegen.", found:"Deine <b>{n}</b> passendsten Vorschläge",
     list:"Liste", swipe:"Swipe", top:"Dein Top-Match", top5:"Deine besten Treffer", more:"Weitere passende Angebote",
     showMore:"Mehr anzeigen", adjust:"Auswahl anpassen", why:"Warum passt das zu Dir?", toDetail:"Zum Engagement",
     relaxed:"Für Deine Tätigkeiten gab es kaum Treffer. Wir zeigen Dir deshalb alle Angebote, die zu Zeit, Ort und Sprache passen. Die besten stehen oben.",
@@ -807,7 +810,7 @@ var T = {
     copyMail:"Adresse kopieren", copyText:"Text kopieren", copied:"Kopiert", fallback:"Öffnet sich nichts?",
     fullE:"Vollversion", fullH:"Diese Funktion gibt es in der App", fullP:"Der Prototyp zeigt nur ULMatch. Spontan unterstützen, Kalender, Ehrenamtskarte und alles Weitere findest Du in der App von engagiert in ulm.",
     fullBtn:"App holen", fullBack:"Zurück zu ULMatch",
-    howExtra:"„Was hilft Dir beim Start?“, „Wann hast Du meistens Zeit?“ und „Was ist Dir noch wichtig?“ sortieren nur: Treffer rücken nach oben, Angebote ohne Angabe bleiben in der Liste. Die Tageszeit steht nur bei etwa jedem dritten Angebot; „flexibel nach Absprache“ passt zu jeder Zeit."
+    howExtra:"Wir zeigen Dir höchstens die 10 passendsten Vorschläge. „Was hilft Dir beim Start?“, „Wann hast Du meistens Zeit?“ und „Was ist Dir noch wichtig?“ sortieren nur: Treffer rücken nach oben, Angebote ohne Angabe bleiben in der Liste. Die Tageszeit steht nur bei etwa jedem dritten Angebot; „flexibel nach Absprache“ passt zu jeder Zeit."
   },
   en:{
     greet:"Hello, great that you want to volunteer in Ulm!", neu:"New · ULMatch", teaserH:"What suits you?",
@@ -830,7 +833,7 @@ var T = {
       {e:"Almost done",h:"What else matters to you?",s:"Several are fine. Matching opportunities move up, nothing is hidden.",any:"Nothing in particular"}
     ],
     quote:"No idea yet? No problem. Just pick what speaks to you.",
-    resE:"Your result", resH:"This is where you can make a difference.", found:"<b>{n}</b> matching opportunities found",
+    resE:"Your result", resH:"This is where you can make a difference.", found:"Your <b>{n}</b> best matches",
     list:"List", swipe:"Swipe", top:"Your top match", top5:"Your best matches", more:"More matching opportunities",
     showMore:"Show more", adjust:"Change answers", why:"Why does this suit you?", toDetail:"View opportunity",
     relaxed:"There were hardly any matches for your activities. We are showing all opportunities that fit your time, place and language. The best ones are at the top.",
@@ -873,7 +876,7 @@ var T = {
     copyMail:"Copy address", copyText:"Copy text", copied:"Copied", fallback:"Nothing opens?",
     fullE:"Full version", fullH:"This feature is in the app", fullP:"The prototype only shows ULMatch. Spontaneous help, calendar, volunteer card and everything else are in the engagiert in ulm app.",
     fullBtn:"Get the app", fullBack:"Back to ULMatch",
-    howExtra:"“What would help you get started?”, “When do you usually have time?” and “What else matters to you?” only sort: matches move up, opportunities without this information stay in the list. Only about one in three opportunities states a time of day; “flexible by arrangement” fits any time."
+    howExtra:"We show you at most the 10 best matches. “What would help you get started?”, “When do you usually have time?” and “What else matters to you?” only sort: matches move up, opportunities without this information stay in the list. Only about one in three opportunities states a time of day; “flexible by arrangement” fits any time."
   }
 };
 
@@ -974,7 +977,7 @@ function match(a){
     if(xs!==ys) return xs-ys;
     return x.o.t.localeCompare(y.o.t,"de");
   });
-  return {items:scored, relaxed:relaxed};
+  return {items:scored.slice(0,10), total:scored.length, relaxed:relaxed};
 }
 function mainGroup(o, h){ var g=(h&&h.h1&&h.h1[0])||o.q1[0]||"people"; return GROUPS[g]?g:"people"; }
 function reasons(h){
@@ -1152,17 +1155,14 @@ function vResults(){
   else if(state.mode==="list"){
     body = cardHTML(items[0], true);
     if(n>1) body += '<div class="sec">'+tt.top5+'</div>'+items.slice(1,5).map(function(h){return cardHTML(h,false);}).join("");
-    if(n>5){
-      body += '<div class="sec">'+tt.more+' ('+(n-5)+')</div>'+items.slice(5, 5+state.shown).map(function(h){return rowHTML(h.o);}).join("");
-      if(n>5+state.shown) body += '<div style="margin-top:12px"><button class="btn ghost" data-more="1">'+tt.showMore+'</button></div>';
-    }
+    if(n>5) body += '<div class="sec">'+tt.more+'</div>'+items.slice(5).map(function(h){return rowHTML(h.o);}).join("");
   } else {
     body = deckHTML(items);
   }
   return topbar("ULMatch","q6",'<button class="iconbtn" data-how="1" aria-label="'+tt.how+'">'+icon("info",22)+'</button>')+
     '<div class="view"><div class="pad">'+head+body+
     '<div style="display:grid;gap:8px;margin-top:18px"><button class="btn ghost" data-go="q0">'+tt.adjust+'</button></div>'+
-    '<p class="note" style="margin-top:14px;text-align:center"><button data-how="1" style="border:0;background:transparent;color:var(--petrol);text-decoration:underline;font-size:12.5px">'+tt.how+'</button> · '+langToggle()+'</p>'+
+    '<div class="resfoot"><button data-how="1" style="border:0;background:transparent;color:var(--petrol);text-decoration:underline;font-size:12.5px;min-height:32px">'+tt.how+'</button>'+langToggle()+'</div>'+
     '</div></div>'+tabbar("");
 }
 function deckHTML(items){
@@ -1170,10 +1170,10 @@ function deckHTML(items){
   if(i>=m) return '<div class="empty">'+icon("heart",56)+'<p>'+tt.deckEnd+'</p><button class="btn primary" data-tab="saved">'+tt.toSaved+'</button><button class="btn ghost" data-restartdeck="1">'+tt.restart+'</button></div>';
   var h=items[i], o=h.o, G=GROUPS[mainGroup(o,h)], why=reasons(h);
   return '<div class="deck"><div class="swipecard" id="swipecard">'+
-    '<article class="card"><div class="band" style="background:'+G.c+';height:110px"><span class="grp">'+esc(L(G))+'</span><span style="color:#fff">'+icon(G.ic,48)+'</span></div>'+
+    '<article class="card"><div class="band" style="background:'+G.c+';height:84px"><span class="grp">'+esc(L(G))+'</span><span style="color:#fff">'+icon(G.ic,48)+'</span></div>'+
     '<div class="body">'+(i===0?'<span class="top-badge">'+tt.top+'</span>':'')+'<h3>'+esc(o.t)+'</h3><div class="meta">'+icon("pin",15)+esc(o.c)+(o.o?' · '+esc(o.o):'')+'</div>'+
-    '<p class="k">'+esc(o.k||o.d)+'</p>'+(why.length?'<ul class="why">'+why.map(function(w){return '<li>'+esc(w)+'</li>';}).join("")+'</ul>':'')+
-    (o.f.length?'<div class="pills">'+o.f.slice(0,3).map(function(f){return '<span class="pill">'+esc(L(FLAGS[f]))+'</span>';}).join("")+'</div>':'')+
+    '<p class="k">'+esc(o.k||o.d)+'</p>'+(why.length?'<ul class="why">'+why.slice(0,3).map(function(w){return '<li>'+esc(w)+'</li>';}).join("")+'</ul>':'')+
+    (o.f.length?'<div class="pills">'+o.f.slice(0,2).map(function(f){return '<span class="pill">'+esc(L(FLAGS[f]))+'</span>';}).join("")+'</div>':'')+
     '</div></article><span class="stamp yes">'+tt.yes+'</span><span class="stamp no">'+tt.no+'</span></div></div>'+
     '<div class="swipebtns"><button class="round no" data-swipe="no" aria-label="'+tt.no+'">'+icon("x",28)+'</button>'+
     '<button class="round info" data-detail="'+esc(o.id)+'" aria-label="'+tt.toDetail+'">'+icon("info",22)+'</button>'+
@@ -1299,7 +1299,14 @@ function decide(yes){
   if(el){ el.style.transform="translateX("+(yes?420:-420)+"px) rotate("+(yes?18:-18)+"deg)"; el.style.opacity="0"; }
   setTimeout(function(){ state.deck++; render(true); }, 220);
 }
+function fitDeck(){
+  var deck=app.querySelector(".deck"), view=app.querySelector(".view"); if(!deck||!view) return;
+  var top=deck.getBoundingClientRect().top - view.getBoundingClientRect().top + view.scrollTop;
+  var avail=view.clientHeight - top - 120;
+  deck.style.height = Math.max(340, Math.min(470, avail))+"px";
+}
 function bindSwipe(){
+  fitDeck();
   var el=document.getElementById("swipecard"); if(!el) return;
   var sx=0, dx=0, drag=false;
   var yes=el.querySelector(".stamp.yes"), no=el.querySelector(".stamp.no");
