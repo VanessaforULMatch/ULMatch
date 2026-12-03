@@ -238,6 +238,9 @@ textarea.ta{width:100%;min-height:84px;border:1px solid var(--line);border-radiu
 .csheet .to{font-size:13px;color:var(--muted);margin:0 0 10px;word-break:break-all}
 .csheet .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .csheet .grid .linkbtn{justify-content:center}
+.linkbtn:disabled{opacity:.45;cursor:not-allowed}
+.lock{font-size:11.5px;color:var(--muted);margin:6px 2px 0;line-height:1.4}
+.myact .btn.small{flex:1;font-size:13px;white-space:nowrap;padding:8px 10px;gap:6px}
 </style>
 </head>
 <body>
@@ -788,7 +791,8 @@ var T = {
     contactBtn:"Kontakt aufnehmen", save:"Merken", saved:"Gemerkt", contactNote:"Öffnet die Seite des Angebots auf engagiert-in-ulm.de mit dem Kontaktformular.",
     myE:"Dein Überblick", myT:"Meine Engagements", myH:"Dein Einsatz zählt.", emptySaved:"Du hast noch nichts gemerkt. Starte ULMatch und tippe auf das Herz bei Angeboten, die Dich interessieren.",
     fAll:"Alle", fActive:"Aktiv", fDone:"Abgeschlossen", emptyFilter:"Hier ist noch nichts.",
-    st:{saved:"Gemerkt",active:"Angenommen",done:"Abgeschlossen"},
+    st:{saved:"Gemerkt",contacted:"Angefragt",active:"Angenommen",done:"Abgeschlossen"},
+    lockNote:"Nimm zuerst Kontakt auf. Danach kannst Du hier bestätigen, dass Du dabei bist.", needContact:"Nimm zuerst Kontakt mit der Organisation auf.",
     notRated:"Noch nicht bewertet", yourRating:"Deine Bewertung",
     toActive:"Ich bin dabei", toDone:"Abschließen und bewerten", rateNow:"Jetzt bewerten", editRating:"Bewertung ändern",
     fbT:"Feedback geben", fbH:"Deine Erfahrung zählt.", fbS:"Hilf anderen und der Organisation weiter.", fbChip:"Dein abgeschlossenes Engagement",
@@ -857,7 +861,8 @@ var T = {
     contactBtn:"Get in touch", save:"Save", saved:"Saved", contactNote:"Opens the opportunity on engagiert-in-ulm.de with the contact form (in German).",
     myE:"Your overview", myT:"My opportunities", myH:"Your effort counts.", emptySaved:"You haven't saved anything yet. Start ULMatch and tap the heart on opportunities you like.",
     fAll:"All", fActive:"Active", fDone:"Completed", emptyFilter:"Nothing here yet.",
-    st:{saved:"Saved",active:"Accepted",done:"Completed"},
+    st:{saved:"Saved",contacted:"Contacted",active:"Accepted",done:"Completed"},
+    lockNote:"Get in touch first. Then you can confirm here that you're in.", needContact:"Please get in touch with the organisation first.",
     notRated:"Not rated yet", yourRating:"Your rating",
     toActive:"I'm in", toDone:"Complete and rate", rateNow:"Rate now", editRating:"Change rating",
     fbT:"Give feedback", fbH:"Your experience counts.", fbS:"Help others and the organisation.", fbChip:"Your completed opportunity",
@@ -1025,7 +1030,7 @@ function mailHref(o){ var p=mailParts(o); return "mailto:"+p.to+"?subject="+enco
 function contactButtons(o, big){
   var tt=t();
   var mail = o.m ? '<button class="btn primary'+(big?'':' small')+'" style="'+(big?'':'flex:1')+'" data-contact="'+esc(o.id)+'">'+icon("mail",18)+tt.mailBtn+'</button>'
-                 : '<a class="btn primary'+(big?'':' small')+'" style="'+(big?'':'flex:1')+'" href="'+esc(o.l)+'" target="_blank" rel="noopener">'+icon("ext",18)+tt.mailBtn+'</a>';
+                 : '<a class="btn primary'+(big?'':' small')+'" style="'+(big?'':'flex:1')+'" href="'+esc(o.l)+'" target="_blank" rel="noopener" data-contactlink="'+esc(o.id)+'">'+icon("ext",18)+tt.mailBtn+'</a>';
   return mail;
 }
 function copy(text){
@@ -1043,6 +1048,7 @@ function saveMy(){ store.set("ulmatch_my", state.my); }
 function statusOf(id){ return (state.my[id]&&state.my[id].st) || (isLiked(id)?"saved":null); }
 function myIds(){ var ids=state.likes.slice(); Object.keys(state.my).forEach(function(id){ if(ids.indexOf(id)<0) ids.push(id); }); return ids; }
 function setStatus(id, st){ var m=state.my[id]||{}; m.st=st; state.my[id]=m; if(!isLiked(id)){ state.likes.push(id); store.set("ulmatch_likes", state.likes); } saveMy(); }
+function markContacted(id){ var m=state.my[id]||{}; m.c=true; state.my[id]=m; if(!isLiked(id)){ state.likes.push(id); store.set("ulmatch_likes", state.likes); } saveMy(); }
 function forget(id){ var i=state.likes.indexOf(id); if(i>=0){ state.likes.splice(i,1); store.set("ulmatch_likes", state.likes); } delete state.my[id]; saveMy(); toast(t().removedToast); }
 function starsHTML(n, size){ var h=""; for(var i=1;i<=5;i++) h+=icon("star", size||13, i<=n); return h; }
 function starPick(target, val){
@@ -1231,16 +1237,18 @@ function vDetail(){
 }
 function myCard(o){
   var tt=t(), st=statusOf(o.id)||"saved", m=state.my[o.id]||{}, g=GROUPS[mainGroup(o,hitFor(o))];
+  var badge = (st==="saved" && m.c) ? "contacted" : st;
   var rate = st==="saved" ? '' :
     '<div class="rate">'+(m.r ? '<span>'+tt.yourRating+'</span><span class="stars">'+starsHTML(m.r)+'<b>'+m.r+'/5</b></span>'
                               : '<span>'+tt.notRated+'</span><span class="stars off">'+starsHTML(0)+'</span>')+'</div>';
-  var act = st==="saved" ? '<button class="linkbtn" data-setst="'+esc(o.id)+'" data-st="active">'+tt.toActive+'</button>'
+  var act = st==="saved" ? (m.c ? '<button class="linkbtn" data-setst="'+esc(o.id)+'" data-st="active">'+tt.toActive+'</button>'
+                                : contactButtons(o,false)+'<button class="linkbtn" disabled aria-disabled="true" title="'+esc(tt.lockNote)+'">'+tt.toActive+'</button>')
           : st==="active" ? '<button class="linkbtn" data-feedback="'+esc(o.id)+'">'+tt.toDone+'</button>'
           : '<button class="linkbtn" data-feedback="'+esc(o.id)+'">'+(m.r?tt.editRating:tt.rateNow)+'</button>';
   return '<article class="mycard"><div class="top"><button class="thumb" style="background:'+g.c+'" data-detail="'+esc(o.id)+'" aria-label="'+esc(o.t)+'">'+icon(g.ic,26)+'</button>'+
-    '<button class="tx" data-detail="'+esc(o.id)+'"><b>'+esc(o.t)+'</b><span class="st '+st+'">'+tt.st[st]+'</span><small>'+esc(o.c)+(o.o?' · '+esc(o.o):'')+'</small></button>'+
+    '<button class="tx" data-detail="'+esc(o.id)+'"><b>'+esc(o.t)+'</b><span class="st '+(badge==="contacted"?"saved":badge)+'">'+tt.st[badge]+'</span><small>'+esc(o.c)+(o.o?' · '+esc(o.o):'')+'</small></button>'+
     '<button class="iconbtn" data-unlike="'+esc(o.id)+'" aria-label="'+tt.remove+'">'+icon("x",20)+'</button></div>'+
-    rate+'<div class="myact">'+act+'</div></article>';
+    rate+'<div class="myact">'+act+'</div>'+(st==="saved" && !m.c ? '<p class="lock">'+tt.lockNote+'</p>' : '')+'</article>';
 }
 function vSaved(){
   var tt=t(), all=myIds().map(function(id){return BYID[id];}).filter(Boolean), body;
@@ -1362,7 +1370,7 @@ app.addEventListener("click",function(e){
   if(d.closesheet){ state.sheet=false; render(true); return; }
   if(d.closecontact){ state.contact=null; render(true); return; }
   if(d.fz){ var fi=(FZ.indexOf(state.fz)+1)%FZ.length; state.fz=FZ[fi]; store.set("ulmatch_fz", state.fz); render(true); toast(t().fzT[fi]); return; }
-  if(d.contact){ var oc=BYID[d.contact]; state.contact=d.contact; render(true); try{ window.location.href=mailHref(oc); }catch(err){} return; }
+  if(d.contact){ var oc=BYID[d.contact]; markContacted(d.contact); state.contact=d.contact; render(true); try{ window.location.href=mailHref(oc); }catch(err){} return; }
   if(d.lang){ state.lang=d.lang; store.set("ulmatch_lang",d.lang); render(true); return; }
   if(d.proto){ state.prev=state.view; state.prevTab="home"; go("full"); return; }
   if(d.tab){
@@ -1404,7 +1412,7 @@ app.addEventListener("click",function(e){
   if(d.like){ toggleLike(d.like); render(true); return; }
   if(d.unlike){ if(state.view==="saved") forget(d.unlike); else toggleLike(d.unlike); render(true); return; }
   if(d.filter){ state.filter=d.filter; render(true); return; }
-  if(d.setst){ setStatus(d.setst, d.st); render(true); return; }
+  if(d.setst){ if(d.st==="active" && !(state.my[d.setst]&&state.my[d.setst].c)){ toast(t().needContact); return; } setStatus(d.setst, d.st); render(true); return; }
   if(d.feedback){ var mm=state.my[d.feedback]||{}; state.fb=d.feedback; state.fbd={r:mm.r||0, pub:mm.pub||"", priv:mm.priv||""}; go("feedback"); return; }
   if(d.star){ if(d["for"]==="app") state.appd.r=+d.star; else state.fbd.r=+d.star; render(true); return; }
   if(d.sendfb){
@@ -1422,6 +1430,7 @@ app.addEventListener("click",function(e){
   if(d.detail){ state.from = state.view==="saved"?"saved":(state.view==="detail"?state.from:"results"); state.detail=d.detail; go("detail"); return; }
 });
 app.addEventListener("click",function(e){ if(e.target.classList && e.target.classList.contains("sheet")){ state.sheet=false; state.contact=null; render(true);} });
+app.addEventListener("click",function(e){ var a=e.target.closest && e.target.closest("a[data-contactlink]"); if(a){ markContacted(a.dataset.contactlink); setTimeout(function(){render(true);},50); } });
 app.addEventListener("input",function(e){ var k=e.target.dataset&&e.target.dataset.ta; if(!k) return;
   if(k==="app") state.appd.txt=e.target.value; else if(state.fbd) state.fbd[k]=e.target.value; });
 document.addEventListener("keydown",function(e){
