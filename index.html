@@ -817,8 +817,8 @@ var T = {
       "Die Zuordnung beruht auf den Schlagworten der Website. Kennzeichen wie „Mit Einarbeitung“ stammen aus dem Beschreibungstext."],
     close:"Schließen", liked:"Gemerkt",
     fzL:"Schrift vergrößern", fzT:["Schrift: normal","Schrift: groß","Schrift: sehr groß"],
-    cH:"Nachricht an {o}", cP:"Dein E-Mail-Programm öffnet sich mit einer fertigen Nachricht. Du musst nur noch Deinen Namen einsetzen und abschicken.",
-    cNo:"Nichts passiert? Dann wähle hier:", cMail:"E-Mail-Programm", cGmail:"Gmail", cOutlook:"Outlook", cForm:"Kontaktformular auf der Website",
+    cH:"Nachricht an {o}", cP:"Wir haben Dir eine Nachricht vorbereitet. Du musst nur noch Deinen Namen einsetzen und abschicken.",
+    cNo:"Wie möchtest Du sie verschicken?", cAfter:"Danach kannst Du in „Meine Engagements“ bestätigen, dass Du dabei bist, und das Engagement später bewerten.", cMail:"E-Mail-Programm", cGmail:"Gmail", cOutlook:"Outlook", cForm:"Kontaktformular auf der Website",
     mailBtn:"Kontakt aufnehmen", siteBtn:"Zum Angebot", details:"Details",
     mailNote:"Öffnet Dein E-Mail-Programm mit einer fertigen Nachricht an die Organisation. Du musst nur noch Deinen Namen einsetzen und abschicken.",
     noMail:"Für dieses Angebot ist keine E-Mail-Adresse hinterlegt. Nutze das Kontaktformular auf der Angebotsseite.",
@@ -887,8 +887,8 @@ var T = {
       "Matching is based on the website's keywords. Labels such as “Training provided” come from the description text. Descriptions are in German."],
     close:"Close", liked:"Saved",
     fzL:"Larger text", fzT:["Text: normal","Text: large","Text: extra large"],
-    cH:"Message to {o}", cP:"Your email app opens with a ready-made message (in German). Just add your name and send it.",
-    cNo:"Nothing happened? Choose here:", cMail:"Email app", cGmail:"Gmail", cOutlook:"Outlook", cForm:"Contact form on the website",
+    cH:"Message to {o}", cP:"We prepared a message for you (in German). Just add your name and send it.",
+    cNo:"How would you like to send it?", cAfter:"Afterwards you can confirm in “My opportunities” that you're in, and rate the opportunity later.", cMail:"Email app", cGmail:"Gmail", cOutlook:"Outlook", cForm:"Contact form on the website",
     mailBtn:"Get in touch", siteBtn:"View opportunity", details:"Details",
     mailNote:"Opens your email app with a ready-made message to the organisation (in German). Just add your name and send it.",
     noMail:"No email address is listed for this opportunity. Please use the contact form on the opportunity page.",
@@ -1303,7 +1303,7 @@ function contactSheetHTML(){
     '<a class="linkbtn" href="'+esc(outlook)+'" target="_blank" rel="noopener">'+tt.cOutlook+icon("ext",14)+'</a>'+
     '<a class="linkbtn" href="'+esc(o.l)+'" target="_blank" rel="noopener">'+(state.lang==="de"?"Website":"Website")+icon("ext",14)+'</a>'+
     '<button class="linkbtn" data-copymail="'+esc(o.id)+'">'+tt.copyMail+'</button><button class="linkbtn" data-copytext="'+esc(o.id)+'">'+tt.copyText+'</button></div>'+
-    '<button class="btn primary" data-closecontact="1">'+tt.close+'</button></div></div>';
+    '<p class="note" style="margin:0 0 10px">'+tt.cAfter+'</p><button class="btn primary" data-closecontact="1">'+tt.close+'</button></div></div>';
 }
 function sheetHTML(){
   var tt=t();
@@ -1370,7 +1370,7 @@ app.addEventListener("click",function(e){
   if(d.closesheet){ state.sheet=false; render(true); return; }
   if(d.closecontact){ state.contact=null; render(true); return; }
   if(d.fz){ var fi=(FZ.indexOf(state.fz)+1)%FZ.length; state.fz=FZ[fi]; store.set("ulmatch_fz", state.fz); render(true); toast(t().fzT[fi]); return; }
-  if(d.contact){ var oc=BYID[d.contact]; markContacted(d.contact); state.contact=d.contact; render(true); try{ window.location.href=mailHref(oc); }catch(err){} return; }
+  if(d.contact){ var oc=BYID[d.contact]; markContacted(d.contact); state.contact=d.contact; render(true); return; }
   if(d.lang){ state.lang=d.lang; store.set("ulmatch_lang",d.lang); render(true); return; }
   if(d.proto){ state.prev=state.view; state.prevTab="home"; go("full"); return; }
   if(d.tab){
