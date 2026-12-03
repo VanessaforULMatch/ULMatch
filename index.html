@@ -773,7 +773,7 @@ var T = {
     relaxed:"Für Deine Tätigkeiten gab es kaum Treffer. Wir zeigen Dir deshalb alle Angebote, die zu Zeit, Ort und Sprache passen. Die besten stehen oben.",
     none:"Mit dieser Auswahl haben wir leider nichts gefunden. Versuch es mit weniger Einschränkungen.",
     how:"So funktioniert ULMatch",
-    yes:"MERKEN", no:"WEITER", deckEnd:"Das waren alle Vorschläge.", deckLeft:"{n} von {m} Vorschlägen",
+    yes:"MERKEN", no:"WEITER", deckEnd:"Das waren alle Vorschläge.", deckMore:"Das waren Deine {n} Vorschläge. Willst Du noch mehr sehen?", moreBatch:"{n} weitere Vorschläge", deckLeft:"{n} von {m} Vorschlägen",
     toSaved:"Zu meiner Merkliste", restart:"Nochmal von vorn",
     taskH:"Das ist Deine Aufgabe", goodH:"Gut zu wissen", contactH:"So kannst Du starten",
     rhythm:"Rhythmus", times:"Zeiten", effort:"Zeitaufwand", req:"Voraussetzungen", place:"Einsatzort", note:"Hinweis", org:"Organisation",
@@ -810,7 +810,7 @@ var T = {
     copyMail:"Adresse kopieren", copyText:"Text kopieren", copied:"Kopiert", fallback:"Öffnet sich nichts?",
     fullE:"Vollversion", fullH:"Diese Funktion gibt es in der App", fullP:"Der Prototyp zeigt nur ULMatch. Spontan unterstützen, Kalender, Ehrenamtskarte und alles Weitere findest Du in der App von engagiert in ulm.",
     fullBtn:"App holen", fullBack:"Zurück zu ULMatch",
-    howExtra:"Wir zeigen Dir höchstens die 10 passendsten Vorschläge. „Was hilft Dir beim Start?“, „Wann hast Du meistens Zeit?“ und „Was ist Dir noch wichtig?“ sortieren nur: Treffer rücken nach oben, Angebote ohne Angabe bleiben in der Liste. Die Tageszeit steht nur bei etwa jedem dritten Angebot; „flexibel nach Absprache“ passt zu jeder Zeit."
+    howExtra:"Wir zeigen Dir zuerst die 10 passendsten Vorschläge, auf Wunsch jeweils 10 weitere. „Was hilft Dir beim Start?“, „Wann hast Du meistens Zeit?“ und „Was ist Dir noch wichtig?“ sortieren nur: Treffer rücken nach oben, Angebote ohne Angabe bleiben in der Liste. Die Tageszeit steht nur bei etwa jedem dritten Angebot; „flexibel nach Absprache“ passt zu jeder Zeit."
   },
   en:{
     greet:"Hello, great that you want to volunteer in Ulm!", neu:"New · ULMatch", teaserH:"What suits you?",
@@ -839,7 +839,7 @@ var T = {
     relaxed:"There were hardly any matches for your activities. We are showing all opportunities that fit your time, place and language. The best ones are at the top.",
     none:"Unfortunately nothing matched this selection. Try fewer restrictions.",
     how:"How ULMatch works",
-    yes:"SAVE", no:"NEXT", deckEnd:"That was every suggestion.", deckLeft:"{n} of {m} suggestions",
+    yes:"SAVE", no:"NEXT", deckEnd:"That was every suggestion.", deckMore:"That was your {n} suggestions. Want to see more?", moreBatch:"{n} more suggestions", deckLeft:"{n} of {m} suggestions",
     toSaved:"Go to my saved list", restart:"Start again",
     taskH:"Your task", goodH:"Good to know", contactH:"How to get started",
     rhythm:"Rhythm", times:"Times", effort:"Time needed", req:"Requirements", place:"Location", note:"Note", org:"Organisation",
@@ -876,7 +876,7 @@ var T = {
     copyMail:"Copy address", copyText:"Copy text", copied:"Copied", fallback:"Nothing opens?",
     fullE:"Full version", fullH:"This feature is in the app", fullP:"The prototype only shows ULMatch. Spontaneous help, calendar, volunteer card and everything else are in the engagiert in ulm app.",
     fullBtn:"Get the app", fullBack:"Back to ULMatch",
-    howExtra:"We show you at most the 10 best matches. “What would help you get started?”, “When do you usually have time?” and “What else matters to you?” only sort: matches move up, opportunities without this information stay in the list. Only about one in three opportunities states a time of day; “flexible by arrangement” fits any time."
+    howExtra:"We show you the 10 best matches first, and 10 more each time you ask. “What would help you get started?”, “When do you usually have time?” and “What else matters to you?” only sort: matches move up, opportunities without this information stay in the list. Only about one in three opportunities states a time of day; “flexible by arrangement” fits any time."
   }
 };
 
@@ -924,7 +924,7 @@ var state = {
   view: "home", qi: 0,
   ans: {q1:[], q2:[], q3:null, qn:[], q4:["ulm","neuulm"], qt:[], qw:[]},
   prev: "home",
-  mode: "list", shown: 15, deck: 0,
+  mode: "list", shown: 15, deck: 0, page: 1,
   likes: store.get("ulmatch_likes", []),
   my: store.get("ulmatch_my", {}), filter: "all", fb: null, fbd: null, appPop: false, appd: {r:0, txt:""},
   detail: null, from: "results", sheet: false
@@ -977,7 +977,7 @@ function match(a){
     if(xs!==ys) return xs-ys;
     return x.o.t.localeCompare(y.o.t,"de");
   });
-  return {items:scored.slice(0,10), total:scored.length, relaxed:relaxed};
+  return {items:scored, total:scored.length, relaxed:relaxed};
 }
 function mainGroup(o, h){ var g=(h&&h.h1&&h.h1[0])||o.q1[0]||"people"; return GROUPS[g]?g:"people"; }
 function reasons(h){
@@ -1146,7 +1146,8 @@ function vResults(){
   var tt=t();
   if(!DATA) return topbar("ULMatch","q6")+'<div class="view"><p class="loading">'+tt.loading+'</p></div>';
   RESULT = match(state.ans);
-  var items = RESULT.items, n=items.length, head;
+  var total = RESULT.items.length, items = RESULT.items.slice(0, 10*state.page), n=items.length, head;
+  var rest = Math.min(10, total-n), moreBtn = rest>0 ? '<button class="btn ghost" data-morebatch="1">'+fmt(tt.moreBatch,{n:rest})+'</button>' : '';
   head = '<div class="res-head"><span class="eyebrow">'+tt.resE+'</span><h1 class="qtitle" style="margin:0">'+tt.resH+'</h1><span class="count">'+fmt(tt.found,{n:n})+'</span></div>'+
     '<div class="seg" role="group"><button data-mode="list" aria-pressed="'+(state.mode==="list")+'">'+tt.list+'</button><button data-mode="swipe" aria-pressed="'+(state.mode==="swipe")+'">'+tt.swipe+'</button></div>'+
     (RESULT.relaxed?'<div class="alert">'+tt.relaxed+'</div>':'');
@@ -1156,8 +1157,9 @@ function vResults(){
     body = cardHTML(items[0], true);
     if(n>1) body += '<div class="sec">'+tt.top5+'</div>'+items.slice(1,5).map(function(h){return cardHTML(h,false);}).join("");
     if(n>5) body += '<div class="sec">'+tt.more+'</div>'+items.slice(5).map(function(h){return rowHTML(h.o);}).join("");
+    if(moreBtn) body += '<div style="margin-top:12px">'+moreBtn+'</div>';
   } else {
-    body = deckHTML(items);
+    body = deckHTML(items, moreBtn);
   }
   return topbar("ULMatch","q6",'<button class="iconbtn" data-how="1" aria-label="'+tt.how+'">'+icon("info",22)+'</button>')+
     '<div class="view"><div class="pad">'+head+body+
@@ -1165,9 +1167,10 @@ function vResults(){
     '<div class="resfoot"><button data-how="1" style="border:0;background:transparent;color:var(--petrol);text-decoration:underline;font-size:12.5px;min-height:32px">'+tt.how+'</button>'+langToggle()+'</div>'+
     '</div></div>'+tabbar("");
 }
-function deckHTML(items){
+function deckHTML(items, moreBtn){
   var tt=t(), m=items.length, i=state.deck;
-  if(i>=m) return '<div class="empty">'+icon("heart",56)+'<p>'+tt.deckEnd+'</p><button class="btn primary" data-tab="saved">'+tt.toSaved+'</button><button class="btn ghost" data-restartdeck="1">'+tt.restart+'</button></div>';
+  if(i>=m) return '<div class="empty">'+icon("heart",56)+'<p>'+(moreBtn?fmt(tt.deckMore,{n:m}):tt.deckEnd)+'</p>'+
+    (moreBtn?moreBtn.replace('btn ghost','btn primary'):'')+'<button class="btn '+(moreBtn?'ghost':'primary')+'" data-tab="saved">'+tt.toSaved+'</button><button class="btn ghost" data-restartdeck="1">'+tt.restart+'</button></div>';
   var h=items[i], o=h.o, G=GROUPS[mainGroup(o,h)], why=reasons(h);
   return '<div class="deck"><div class="swipecard" id="swipecard">'+
     '<article class="card"><div class="band" style="background:'+G.c+';height:84px"><span class="grp">'+esc(L(G))+'</span><span style="color:#fff">'+icon(G.ic,48)+'</span></div>'+
@@ -1287,12 +1290,13 @@ function render(keepScroll){
   if(v==="results" && state.mode==="swipe") bindSwipe();
 }
 function go(v){
-  if(v==="results" && state.view!=="detail"){ state.deck=0; state.shown=15; }
+  if(v==="results" && state.view!=="detail"){ state.deck=0; state.shown=15; state.page=1; }
   state.view=v; render(false);
 }
 
 /* ---------- Swipe ---------- */
 function decide(yes){
+  if(state.deck >= 10*state.page) return;
   var items=RESULT.items, h=items[state.deck]; if(!h) return;
   var el=document.getElementById("swipecard");
   if(yes && !isLiked(h.o.id)) toggleLike(h.o.id);
@@ -1359,6 +1363,7 @@ app.addEventListener("click",function(e){
   }
   if(d.mode){ state.mode=d.mode; state.deck=0; render(false); return; }
   if(d.more){ state.shown+=20; render(true); return; }
+  if(d.morebatch){ state.page++; render(true); return; }
   if(d.like){ toggleLike(d.like); render(true); return; }
   if(d.unlike){ if(state.view==="saved") forget(d.unlike); else toggleLike(d.unlike); render(true); return; }
   if(d.filter){ state.filter=d.filter; render(true); return; }
