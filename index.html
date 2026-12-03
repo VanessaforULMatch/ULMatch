@@ -249,6 +249,8 @@ textarea.ta{width:100%;min-height:84px;border:1px solid var(--line);border-radiu
 .cbmode .st.active{background:#E1EEF8;color:#005FA3}
 .cbmode .btn.primary:disabled{background:#9DB8CE}
 .tright .fzbtn svg{width:20px;height:20px}
+.linkbtn.locked{opacity:.45}
+.modal .panel .btn{margin-top:8px}
 </style>
 </head>
 <body>
@@ -802,7 +804,8 @@ var T = {
     myE:"Dein Überblick", myT:"Meine Engagements", myH:"Dein Einsatz zählt.", emptySaved:"Du hast noch nichts gemerkt. Starte ULMatch und tippe auf das Herz bei Angeboten, die Dich interessieren.",
     fAll:"Alle", fActive:"Aktiv", fDone:"Abgeschlossen", emptyFilter:"Hier ist noch nichts.",
     st:{saved:"Gemerkt",contacted:"Angefragt",active:"Angenommen",done:"Abgeschlossen"},
-    lockNote:"Nimm zuerst Kontakt auf. Danach kannst Du hier Dein Feedback geben.", needContact:"Nimm zuerst Kontakt mit der Organisation auf.",
+    lockNote:"Nimm zuerst Kontakt auf. Danach kannst Du hier Dein Feedback geben.",
+    lockH:"Erst Kontakt aufnehmen", lockP:"Bitte nimm zuerst Kontakt mit der Organisation auf und engagiere Dich. Danach kannst Du hier Dein Feedback geben.", lockOk:"Alles klar", needContact:"Nimm zuerst Kontakt mit der Organisation auf.",
     notRated:"Noch nicht bewertet", yourRating:"Deine Bewertung",
     toActive:"Mein Feedback", toDone:"Abschließen und bewerten", rateNow:"Jetzt bewerten", editRating:"Bewertung ändern",
     fbT:"Feedback geben", fbH:"Deine Erfahrung zählt.", fbS:"Hilf anderen und der Organisation weiter.", fbChip:"Dein abgeschlossenes Engagement",
@@ -873,7 +876,8 @@ var T = {
     myE:"Your overview", myT:"My opportunities", myH:"Your effort counts.", emptySaved:"You haven't saved anything yet. Start ULMatch and tap the heart on opportunities you like.",
     fAll:"All", fActive:"Active", fDone:"Completed", emptyFilter:"Nothing here yet.",
     st:{saved:"Saved",contacted:"Contacted",active:"Accepted",done:"Completed"},
-    lockNote:"Get in touch first. Then you can give your feedback here.", needContact:"Please get in touch with the organisation first.",
+    lockNote:"Get in touch first. Then you can give your feedback here.",
+    lockH:"Get in touch first", lockP:"Please get in touch with the organisation and volunteer first. Then you can give your feedback here.", lockOk:"Got it", needContact:"Please get in touch with the organisation first.",
     notRated:"Not rated yet", yourRating:"Your rating",
     toActive:"My feedback", toDone:"Complete and rate", rateNow:"Rate now", editRating:"Change rating",
     fbT:"Give feedback", fbH:"Your experience counts.", fbS:"Help others and the organisation.", fbChip:"Your completed opportunity",
@@ -1258,7 +1262,7 @@ function myCard(o){
                               : '<span>'+tt.notRated+'</span><span class="stars off">'+starsHTML(0)+'</span>')+'</div>' : '';
   var act = st==="done" ? '<button class="linkbtn" data-feedback="'+esc(o.id)+'">'+(m.r?tt.editRating:tt.rateNow)+'</button>'
           : contactButtons(o,false)+(m.c ? '<button class="linkbtn" data-feedback="'+esc(o.id)+'">'+tt.toActive+'</button>'
-                                         : '<button class="linkbtn" disabled aria-disabled="true">'+tt.toActive+'</button>');
+                                         : '<button class="linkbtn locked" aria-disabled="true" data-lockinfo="'+esc(o.id)+'">'+tt.toActive+'</button>');
   return '<article class="mycard"><div class="top"><button class="thumb" style="background:'+g.c+'" data-detail="'+esc(o.id)+'" aria-label="'+esc(o.t)+'">'+icon(g.ic,26)+'</button>'+
     '<button class="tx" data-detail="'+esc(o.id)+'"><b>'+esc(o.t)+'</b><span class="st '+(badge==="contacted"?"saved":badge)+'">'+tt.st[badge]+'</span><small>'+esc(o.c)+(o.o?' · '+esc(o.o):'')+'</small></button>'+
     '<button class="iconbtn" data-unlike="'+esc(o.id)+'" aria-label="'+tt.remove+'">'+icon("x",20)+'</button></div>'+
@@ -1289,6 +1293,11 @@ function vFeedback(){
   '<section class="block fbbox"><h4>'+tt.privH+'<span>'+tt.opt+'</span></h4><p class="sub">'+tt.privS+'</p><textarea class="ta" data-ta="priv" placeholder="'+esc(tt.privPh)+'">'+esc(d.priv)+'</textarea></section>'+
   '<p class="note" style="margin-top:10px;text-align:center">'+tt.protoNote+'</p></div></div>'+
   '<div class="footerbar"><button class="btn primary" data-sendfb="1">'+tt.fbSend+'</button></div>';
+}
+function lockPopHTML(){
+  var tt=t(), o=BYID[state.lock]; if(!o) return "";
+  return '<div class="modal" data-closelock="1"><div class="panel" role="dialog" aria-label="'+esc(tt.lockH)+'"><div style="color:var(--magenta)">'+icon("mail",40)+'</div><h3>'+tt.lockH+'</h3><p>'+tt.lockP+'</p>'+
+    '<div style="margin-top:12px">'+contactButtons(o,true)+'</div><button class="btn ghost" data-closelock="1">'+tt.lockOk+'</button></div></div>';
 }
 function appPopHTML(){
   var tt=t(), d=state.appd;
@@ -1338,6 +1347,7 @@ function render(keepScroll){
   else html=vHome();
   if(state.sheet) html+=sheetHTML();
   if(state.appPop) html+=appPopHTML();
+  if(state.lock) html+=lockPopHTML();
   if(state.contact) html+=contactSheetHTML();
   app.innerHTML=html;
   document.documentElement.lang=state.lang;
@@ -1383,9 +1393,11 @@ app.addEventListener("click",function(e){
   var d=b.dataset;
   if(d.closesheet){ state.sheet=false; render(true); return; }
   if(d.closecontact){ state.contact=null; render(true); return; }
+  if(d.lockinfo){ state.lock=d.lockinfo; render(true); return; }
+  if(d.closelock){ state.lock=null; render(true); return; }
   if(d.cb){ state.cb=!state.cb; store.set("ulmatch_cb", state.cb); applyCB(); render(true); toast(state.cb?t().cbOn:t().cbOff); return; }
   if(d.fz){ var fi=(FZ.indexOf(state.fz)+1)%FZ.length; state.fz=FZ[fi]; store.set("ulmatch_fz", state.fz); render(true); toast(t().fzT[fi]); return; }
-  if(d.contact){ var oc=BYID[d.contact]; markContacted(d.contact); state.contact=d.contact; render(true); return; }
+  if(d.contact){ var oc=BYID[d.contact]; state.lock=null; markContacted(d.contact); state.contact=d.contact; render(true); return; }
   if(d.lang){ state.lang=d.lang; store.set("ulmatch_lang",d.lang); render(true); return; }
   if(d.proto){ state.prev=state.view; state.prevTab="home"; go("full"); return; }
   if(d.tab){
@@ -1444,7 +1456,8 @@ app.addEventListener("click",function(e){
   if(d.restartdeck){ state.deck=0; render(false); return; }
   if(d.detail){ state.from = state.view==="saved"?"saved":(state.view==="detail"?state.from:"results"); state.detail=d.detail; go("detail"); return; }
 });
-app.addEventListener("click",function(e){ if(e.target.classList && e.target.classList.contains("sheet")){ state.sheet=false; state.contact=null; render(true);} });
+app.addEventListener("click",function(e){ if(e.target.classList && e.target.classList.contains("sheet")){ state.sheet=false; state.contact=null; render(true);}
+  if(e.target.classList && e.target.classList.contains("modal") && e.target.dataset.closelock){ state.lock=null; render(true);} });
 app.addEventListener("click",function(e){ var a=e.target.closest && e.target.closest("a[data-contactlink]"); if(a){ markContacted(a.dataset.contactlink); setTimeout(function(){render(true);},50); } });
 app.addEventListener("input",function(e){ var k=e.target.dataset&&e.target.dataset.ta; if(!k) return;
   if(k==="app") state.appd.txt=e.target.value; else if(state.fbd) state.fbd[k]=e.target.value; });
@@ -1452,7 +1465,7 @@ document.addEventListener("keydown",function(e){
   if(state.view==="results" && state.mode==="swipe" && !state.sheet){
     if(e.key==="ArrowRight") decide(true); else if(e.key==="ArrowLeft") decide(false);
   }
-  if(e.key==="Escape" && (state.sheet||state.contact)){ state.sheet=false; state.contact=null; render(true); }
+  if(e.key==="Escape" && (state.sheet||state.contact||state.lock)){ state.sheet=false; state.contact=null; state.lock=null; render(true); }
 });
 
 applyCB();
